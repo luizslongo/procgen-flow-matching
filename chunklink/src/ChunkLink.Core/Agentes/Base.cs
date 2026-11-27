@@ -11,6 +11,7 @@ public sealed record Parametros
     public int Slots { get; init; } = 4;
     public int MCandidatos { get; init; } = 5;          // M: candidatos testados por rodada
     public int BBacktracks { get; init; } = 3;          // B: retrocessos permitidos por slot
+    public int Renegociacoes { get; init; } = 2;        // contrapropostas de estilo por slot (DSM4)
     public int EMax { get; init; } = 40;                // E_max: tiles editáveis no nível (N1)
     public int EMaxChunk { get; init; } = 10;           // e_max: tiles editáveis por chunk (N1)
     public int ReplyBy { get; init; } = 2;              // prazo do Contract Net, em ticks

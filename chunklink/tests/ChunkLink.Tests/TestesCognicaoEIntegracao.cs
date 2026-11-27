@@ -235,8 +235,8 @@ public class TestesCognicaoEIntegracao
         var commit = Assert.Single(Eventos(r.Tracer, "nivel.commit"));
         Assert.Equal("reparador-costura", S(commit.D, "reparador"));
         Assert.True(rollback.E.Seq < commit.E.Seq);
-        // A edição revertida não conta no nível: só o tile que estreita o buraco foi efetivado.
-        Assert.Equal(1, r.Metricas.TilesEditados);
+        // A edição revertida não conta no nível: só os 4 tiles que estreitam o buraco foram efetivados.
+        Assert.Equal(4, r.Metricas.TilesEditados);
     }
 
     [Fact]

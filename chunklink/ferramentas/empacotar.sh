@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Empacota a entrega (DSM3) em um zip autocontido.
+# Empacota a entrega (DSM4) em um zip autocontido. O vídeo vai à parte, fora do zip.
 #
 # Copia o projeto (sem bin/, obj/, saida/) para uma área temporária, inclui em tcc-vendor/ um
 # snapshot dos fontes do TCC que o ChunkLink compila por link (dataloader e eval, sem o conversor
@@ -14,7 +14,7 @@ if [[ -n "${1:-}" ]]; then tcc_padrao="$1"
 elif [[ -d "$raiz/../c2-pcg.flow-matching" ]]; then tcc_padrao="$raiz/.."
 else tcc_padrao="$raiz/../procgen-flow-matching"; fi
 tcc="$(cd "$tcc_padrao" && pwd)"
-zip_saida="$(realpath -m "${2:-$raiz/../DSM3_ChunkLink_LuizSlongo.zip}")"
+zip_saida="$(realpath -m "${2:-$raiz/../DSM4_ChunkLink_LuizSlongo.zip}")"
 nome="ChunkLink"
 
 area="$(mktemp -d)"
@@ -23,6 +23,7 @@ destino="$area/$nome"
 
 tar -C "$raiz" \
     --exclude='./saida' --exclude='bin' --exclude='obj' --exclude='*.zip' --exclude='./tcc-vendor' \
+    --exclude='__pycache__' --exclude='.render' --exclude='.relatorio*' --exclude='*.mp4' --exclude='*.mkv' \
     -cf - . | (mkdir -p "$destino" && tar -C "$destino" -xf -)
 
 origem_dl="$tcc/c2-pcg.flow-matching/c2-pcg.flow-matching-dataloader"

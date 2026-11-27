@@ -288,12 +288,12 @@ public class TestesRobustez
     }
 
     [Theory]
-    [InlineData(4, true)]   // alcance d = 5: buraco de até d − 1 colunas
+    [InlineData(4, true)]   // alcance parado d = 5: buraco de até d − 1 colunas
     [InlineData(5, false)]
     public void Mov_BuracoPulavelAteAlcanceMenosUm(int largura, bool passa)
     {
         var m = Plano(x => Buraco(x, 10, largura));
-        foreach (var perfil in CenarioControlado.Perfis)
+        foreach (var perfil in CenarioControlado.Perfis.Select(p => p with { AlcanceCorrida = 0 }))
         {
             var r = BuscaAEstrela.Jogar(m, perfil);
             Assert.Equal(passa, r.Concluiu);
@@ -356,6 +356,39 @@ public class TestesRobustez
     }
 
     [Fact]
+    public void Mov_SaltoDeCorridaVenceBuracoDeSeisSoComEmbalo()
+    {
+        // Buraco de 6 colunas: além do alcance parado (5), dentro do alcance com embalo (7).
+        var comEmbalo = Plano(x => Buraco(x, 12, 6));
+        Assert.True(BuscaAEstrela.Jogar(comEmbalo, PerfilJogador.Pequeno).Concluiu);
+        Assert.False(BuscaAEstrela.Jogar(comEmbalo, PerfilJogador.Pequeno with { AlcanceCorrida = 0 }).Concluiu);
+
+        // Um bloco logo antes da borda impede a corrida: sem embalo, o mesmo buraco é intransponível.
+        var semEmbalo = Plano(x =>
+        {
+            Buraco(x, 12, 6);
+            for (int y = 9; y < 12; y++) Grade.Definir(x, 10, y, TileTypeEnum.Solid);
+        });
+        Assert.False(BuscaAEstrela.Jogar(semEmbalo, PerfilJogador.Pequeno).Concluiu);
+    }
+
+    [Fact]
+    public void Mov_MarioGrandeDeslizaAgachadoSobTetoBaixo()
+    {
+        // Túnel de uma célula de altura sob uma parede sólida: o pequeno passa andando; o grande só
+        // passa agachado.
+        var tunel = Plano(x =>
+        {
+            for (int c = 10; c < 13; c++) for (int y = 0; y < 11; y++) Grade.Definir(x, c, y, TileTypeEnum.Solid);
+        });
+        Assert.True(BuscaAEstrela.Jogar(tunel, PerfilJogador.Pequeno).Concluiu);
+        Assert.True(BuscaAEstrela.Jogar(tunel, PerfilJogador.Grande).Concluiu);
+        var semAgachar = BuscaAEstrela.Jogar(tunel, PerfilJogador.Grande with { Agacha = false });
+        Assert.False(semAgachar.Concluiu);
+        Assert.Equal(CausaFalha.Teto, semAgachar.Causa);
+    }
+
+    [Fact]
     public void Mov_NiveisDeReferenciaSaoCompletaveisPelosPerfisAlvo()
     {
         foreach (var (nome, mapa) in CenarioControlado.Referencia().Niveis)
@@ -369,7 +402,7 @@ public class TestesRobustez
         var r = CenarioControlado.Criar().Executar();
         var commit = Eventos(r.Tracer, "nivel.commit").Single();
         Assert.Equal("reparador-costura", S(commit.D, "reparador"));
-        Assert.Equal(1, commit.D.GetProperty("tiles").GetInt32()); // buraco de 5 estreitado para 4 (alcance − 1)
+        Assert.Equal(4, commit.D.GetProperty("tiles").GetInt32()); // buraco de 8 estreitado para 4 (alcance parado − 1)
         // O desafio continua: o nível final ainda tem um buraco, agora pulável.
         Assert.Contains(Enumerable.Range(0, r.Nivel!.Width), x => Grade.AlturaChao(r.Nivel, x) == 0);
         Assert.All(r.Metricas.ConclusaoPorPerfil.Values, Assert.True);

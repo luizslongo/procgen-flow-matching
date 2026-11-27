@@ -52,6 +52,7 @@ public sealed class BaseCrencas
     {
         null => null,
         string or int or long or double or bool => v,
+        RespostaEstilo r => $"{r.Pareceres.Count(x => x.Aceitavel)}/{r.Pareceres.Count} aceitáveis (limiar {r.LimiarUsado:0.##}{(r.EstiloRelaxado ? ", estilo suspenso" : "")})",
         _ => v.ToString(),
     };
 }

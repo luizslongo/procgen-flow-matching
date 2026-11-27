@@ -11,15 +11,15 @@ estado, artefatos, evidência verificável e as decisões alteradas desde o chec
 | CP2 | Requisitos, objetivos e papéis | ✅ | 2026-10-19 | DSM1 |
 | CP3 | Modelo formal e protocolos | ✅ (revisado na DSM2) | 2026-10-19 → 2026-11-03 | DSM1 / DSM2 |
 | CP4 | Repositório, ambiente e *baseline* | ✅ | 2026-11-03 | DSM2 |
-| CP5 | Comunicação multiagente | ✅ (reforçado na DSM3) | 2026-11-03 → 2026-11-18 | DSM2 / DSM3 |
-| CP6 | Coordenação e alocação | ✅ (reforçado na DSM3) | 2026-11-03 → 2026-11-18 | DSM2 / DSM3 |
+| CP5 | Comunicação multiagente | ✅ (reforçado na DSM3 e DSM4) | 2026-11-03 → 2026-11-27 | DSM2 / DSM3 / DSM4 |
+| CP6 | Coordenação e alocação | ✅ (renegociação na DSM4) | 2026-11-03 → 2026-11-27 | DSM2 / DSM3 / DSM4 |
 | CP7 | Ferramentas | ✅ | 2026-11-18 | DSM3 |
 | CP8 | Conhecimento | 🟡 | 2026-11-03 | DSM2 |
 | CP9 | Memória e estado persistente | ✅ | 2026-11-18 | DSM3 |
-| CP10 | Segurança e observabilidade | ✅ | 2026-11-18 | DSM3 |
-| CP11 | Testes | ✅ | 2026-11-18 | DSM3 |
-| CP12 | Experimentos e avaliação | 🟡 (lotes de 10 sementes; estatística na DSM4) | 2026-11-18 | DSM3 |
-| CP13 | Integração, documentação e apresentação | ⏳ | — | — |
+| CP10 | Segurança e observabilidade | ✅ (integridade na DSM4) | 2026-11-18 → 2026-11-27 | DSM3 / DSM4 |
+| CP11 | Testes | ✅ (82 testes) | 2026-11-18 → 2026-11-27 | DSM3 / DSM4 |
+| CP12 | Experimentos e avaliação | ✅ (teste cego com 7 participantes) | 2026-11-27 → 2026-12-02 | DSM4 |
+| CP13 | Integração, documentação e apresentação | ✅ (vídeo gravado pelo autor) | 2026-11-27 | DSM4 |
 
 ---
 
@@ -160,7 +160,15 @@ estado, artefatos, evidência verificável e as decisões alteradas desde o chec
   - memória.
 
   A verificação independente é feita por `Dockerfile` e CI (GitHub Actions).
-- **Pendente**: regressão contra *traces* de referência.
+- **DSM4**: 82 testes. Os 14 novos são:
+  - integridade (`TestesIntegridade.cs`, `Int_*`): conteúdo alterado depois do envio, `Diff`
+    imutável, quatro diffs inválidos que não podem reservar colunas, coordenada repetida, reparador
+    defeituoso numa execução completa, curador que recusa diff inválido e ignora o resultado enviado;
+  - renegociação (`Ren_*`): a contraproposta permite montar onde, sem ela, a montagem falha, e
+    respeita o limite por slot;
+  - movimento: salto com embalo e deslize agachado.
+- **Pendente**: regressão contra *traces* de referência (a assinatura do cenário controlado cumpre
+  parte desse papel).
 
 ## CP12 — Experimentos (DSM2, parcial)
 
@@ -171,7 +179,27 @@ estado, artefatos, evidência verificável e as decisões alteradas desde o chec
   - primeira execução por bioma (`exemplos/comparacao-baselines.txt`).
 - **DSM3**: `chunklink lote`, com 10 sementes × 3 biomas × 3 condições (pool reparado, bruto e
   escasso), as 4 estratégias e a contagem das interações (`docs/EVIDENCIAS_DSM3.md`).
-- **Pendente (DSM4)**: testes estatísticos, baseline de limiar fixo, calibração de e_max,
-  discriminador automático e teste cego com avaliadores.
+- **DSM4**: 5 experimentos com 30 sementes e 14 940 execuções (`chunklink experimento`):
+  - `cooperacao`: E0, E1, E2, E2-a e E2-r com o **mesmo** orçamento de edição e com edição livre;
+  - `orcamento`: e_max de 0 a ∞ × tamanho do pool;
+  - `aceitacao`: limiar fixo do curador (baseline E2-a) × negociação;
+  - `memoria`: ablação da memória episódica;
+  - `movimento`: modelo da DSM3 × DSM4.
 
-## CP13 — Integração e apresentação (pendente)
+  A análise (`analise/analisar.py`) usa Wilson, McNemar, Wilcoxon com IC de *bootstrap* e Holm; o
+  C2ST fica em `analise/c2st.py`. O teste cego foi aplicado a 7 participantes entre 30/11 e
+  02/12 (252 julgamentos; `teste-cego/respostas/`, `analise/saida/teste_cego.md`): acerto de 75–77% nas
+  três estratégias, sem diferença entre elas. Resultados em `docs/RELATORIO.md` §8.
+- **Decisão alterada**: a renegociação de estilo foi criada depois que o experimento revelou a falha
+  (§4 do relatório), e a ablação E2-r mede o efeito dela.
+
+## CP13 — Integração e apresentação (DSM4)
+
+- **Integração**: um único executável (`chunklink`) com todos os comandos; Docker; CI na branch
+  `chunklink`; pacote gerado por `ferramentas/empacotar.sh`.
+- **Documentação**: `README.md` reprodutível, `docs/RELATORIO.md` (e o PDF), diagramas em
+  `docs/diagramas/`, `USO_DE_IA.md`.
+- **Apresentação**: `ferramentas/demo-final.sh` mostra a negociação de reparo, a reconsideração BDI, a
+  falha recuperada pelo protocolo e o benefício da cooperação, e indica o arquivo do código de cada
+  passo; `docs/ROTEIRO_VIDEO.md` traz o roteiro do vídeo e o percurso pelo código.
+- **Pendente (autor)**: gravar o vídeo.

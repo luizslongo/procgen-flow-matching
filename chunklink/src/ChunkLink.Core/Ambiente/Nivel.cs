@@ -14,9 +14,30 @@ public sealed class ConflitoReserva(string mensagem) : Exception(mensagem);
 public sealed record AlteracaoTile(int X, int Y, TileTypeEnum De, TileTypeEnum Para);
 
 // Conjunto de alterações proposto por um reparador. Custo = número de tiles alterados.
+// As alterações são copiadas para uma coleção somente leitura: mudar a lista original depois de
+// criar o diff não altera o diff (nem o hash que o curador aprovou).
 public sealed record Diff(IReadOnlyList<AlteracaoTile> Alteracoes, string Estrategia)
 {
+    public IReadOnlyList<AlteracaoTile> Alteracoes { get; init; } = Array.AsReadOnly(Alteracoes.ToArray());
+
     public int Custo => Alteracoes.Count;
+
+    // Motivo pelo qual o diff não se aplica ao trecho `alvo`, ou null se for válido: coordenadas
+    // dentro da grade, tile de destino válido, tile de origem igual ao atual e sem coordenada repetida.
+    // Sem esta verificação, uma coluna fora da largura escreveria silenciosamente na linha seguinte.
+    public string? Invalidade(TileMap alvo)
+    {
+        var vistas = new HashSet<(int, int)>();
+        foreach (var a in Alteracoes)
+        {
+            if (a.X < 0 || a.X >= alvo.Width || a.Y < 0 || a.Y >= alvo.Height)
+                return $"alteração fora da grade ({a.X}, {a.Y}) em {alvo.Width}×{alvo.Height}";
+            if (!Enum.IsDefined(a.Para) || a.Para == TileTypeEnum.Error) return $"tile de destino inválido em ({a.X}, {a.Y})";
+            if (Grade.Obter(alvo, a.X, a.Y) != a.De) return $"o tile em ({a.X}, {a.Y}) não é {a.De}: diff desatualizado";
+            if (!vistas.Add((a.X, a.Y))) return $"coordenada repetida ({a.X}, {a.Y})";
+        }
+        return null;
+    }
 
     public string Hash => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
         System.Text.Encoding.ASCII.GetBytes(Estrategia + "|" + string.Join(';', Alteracoes.Select(a => $"{a.X},{a.Y},{(int)a.Para}")))))[..16];
@@ -26,6 +47,7 @@ public sealed record Diff(IReadOnlyList<AlteracaoTile> Alteracoes, string Estrat
 
     public TileMap AplicarEm(TileMap origem)
     {
+        if (Invalidade(origem) is { } motivo) throw new ViolacaoNorma("DIFF", motivo);
         var copia = Grade.Clonar(origem);
         foreach (var a in Alteracoes) Grade.Definir(copia, a.X, a.Y, a.Para);
         return copia;
@@ -227,9 +249,13 @@ public sealed class Nivel
         Exigir(reparador, Papel.Reparador, "abrir edição");
         GarantirSequencia(slot);
         if (_chunks.Any(c => c?.Id == chunk.Id)) throw new ViolacaoNorma("N2", $"{chunk.Id} já está no nível");
+        // Tudo o que pode falhar é verificado e construído antes de ocupar recursos: um diff inválido
+        // não deixa reserva presa nem edição registrada.
+        if (diff.Invalidade(chunk.Mapa) is { } motivo) throw new ViolacaoNorma("DIFF", motivo);
+        var edicao = new EdicaoProvisoria(_proximaEdicao, conversa, slot, chunk, diff, reparador.Id);
         int inicio = ColunaInicial(slot);
         Reservas.Reservar(new Reserva(reparador.Id, inicio + diff.ColunaMin, inicio + diff.ColunaMax + 1));
-        var edicao = new EdicaoProvisoria(_proximaEdicao++, conversa, slot, chunk, diff, reparador.Id);
+        _proximaEdicao++;
         _edicoes[edicao.Id] = edicao;
         Historico.Add($"edição provisória #{edicao.Id} no slot {slot} por {reparador.Id} ({diff.Custo} tiles)");
         return edicao;

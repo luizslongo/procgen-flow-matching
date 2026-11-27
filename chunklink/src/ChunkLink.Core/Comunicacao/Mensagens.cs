@@ -139,7 +139,9 @@ public sealed class MessageBus
             _tracer.Registrar(tick, de.Id, "msg.rejeitada", new { para, performativa = p.ToString(), motivo = violacao });
             throw new ViolacaoPolitica(violacao);
         }
-        var m = new Mensagem(_proximoId++, de.Id, para, p, conteudo, conversa, tick);
+        // Cópia defensiva: o barramento entrega um instantâneo do conteúdo validado. Se o remetente
+        // alterar depois a grade ou a lista que enviou, o destinatário não vê a alteração.
+        var m = new Mensagem(_proximoId++, de.Id, para, p, Conteudos.Copiar(conteudo), conversa, tick);
         Enviadas++;
         _tracer.Registrar(tick, de.Id, "msg", new
         {
@@ -222,8 +224,28 @@ public sealed record RestricaoCurador(int Slot, string Tipo, string Motivo);
 public sealed record SlotFechado(int Slot, string ChunkId, int TilesEditados);
 public sealed record SlotReaberto(int Slot, string Motivo);
 
-internal static class Conteudos
+public static class Conteudos
 {
+    // Cópia profunda dos tipos da ontologia smb.level que carregam estado mutável (grades e listas).
+    public static object Copiar(object c) => c switch
+    {
+        PedidoPlaytest p => p with { Trecho = Grade.Clonar(p.Trecho) },
+        PedidoEstilo p => p with
+        {
+            Candidatos = Array.AsReadOnly(p.Candidatos.Select(x => x with { Conteudo = Grade.Clonar(x.Conteudo) }).ToArray()),
+            VizinhoEsquerdo = p.VizinhoEsquerdo is { } v ? Grade.Clonar(v) : null,
+        },
+        RespostaEstilo r => r with { Pareceres = Array.AsReadOnly(r.Pareceres.ToArray()) },
+        PedidoAprovacao p => p with
+        {
+            Diff = p.Diff with { }, Resultado = Grade.Clonar(p.Resultado),
+            VizinhoEsquerdo = p.VizinhoEsquerdo is { } v ? Grade.Clonar(v) : null,
+        },
+        ChamadaReparo cr => cr with { Candidato = Grade.Clonar(cr.Candidato) },
+        PropostaReparo pr => pr with { Diff = pr.Diff with { } },
+        _ => c, // demais conteúdos são registros imutáveis de valores ou texto
+    };
+
     // Resumo serializável do conteúdo para o trace (sem despejar grades inteiras).
     public static object Resumo(object c) => c switch
     {

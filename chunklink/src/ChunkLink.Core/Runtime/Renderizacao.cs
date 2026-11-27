@@ -11,10 +11,10 @@ namespace ChunkLink.Runtime;
 // mesma largura e os mesmos sprites, em ordem sorteada; o gabarito vai para um arquivo separado.
 public static class Renderizacao
 {
-    public static void RenderizarNivel(TileMap mapa, string diretorioSprites, string arquivoPng)
+    public static void RenderizarNivel(TileMap mapa, string diretorioSprites, string arquivoPng, int tamanhoTile = 16)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(arquivoPng))!);
-        MapPngRenderer.RenderMapToPng(mapa, new MapPngRendererConfig { SpriteDir = diretorioSprites, TileSizePixels = 16 }, arquivoPng);
+        MapPngRenderer.RenderMapToPng(mapa, new MapPngRendererConfig { SpriteDir = diretorioSprites, TileSizePixels = tamanhoTile }, arquivoPng);
     }
 
     public static string RenderizarParCego(

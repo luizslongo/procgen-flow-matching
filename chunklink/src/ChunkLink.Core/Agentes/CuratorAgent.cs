@@ -169,16 +169,23 @@ public sealed class CuratorAgent : Agente
         var p = (PedidoAprovacao)m.Conteudo;
         int orcamento = Crencas.Valor<int>("orcamento", "nivel");
         RecusaAprovacao? recusa = null;
+        // O curador não confia no "resultado" que veio na mensagem: valida o diff sobre o chunk do pool
+        // e recalcula o resultado ele mesmo.
+        var original = M.Pool.Chunks.FirstOrDefault(c => c.Id == p.ChunkId);
+        string? invalido = original == null ? $"chunk {p.ChunkId} não pertence ao pool" : p.Diff.Invalidade(original.Mapa);
+        var resultado = invalido == null ? p.Diff.AplicarEm(original!.Mapa) : null;
 
-        if (p.Diff.Custo > M.P.EMaxChunk)
+        if (invalido != null)
+            recusa = new($"diff inválido: {invalido}", "DIFF", orcamento);
+        else if (p.Diff.Custo > M.P.EMaxChunk)
             recusa = new($"o diff altera {p.Diff.Custo} tiles; o limite por chunk é e_max = {M.P.EMaxChunk}", "N1", orcamento);
         else if (p.Diff.Custo > orcamento)
             recusa = new($"orçamento do nível insuficiente: restam {orcamento} tiles", "N1", orcamento);
-        else if (M.Estilo.MenorDistanciaAOriginais(p.Resultado) < M.P.TauCopia)
+        else if (M.Estilo.MenorDistanciaAOriginais(resultado!) < M.P.TauCopia)
             recusa = new("o resultado copiaria uma janela de nível original", "N4", orcamento);
         else if (!Crencas.Tem("estilo_relaxado", p.Slot))
         {
-            var av = M.Estilo.Avaliar(p.Resultado, ConhecimentoEstilo.Posicao(p.Slot, p.TotalSlots), p.VizinhoEsquerdo);
+            var av = M.Estilo.Avaliar(resultado!, ConhecimentoEstilo.Posicao(p.Slot, p.TotalSlots), p.VizinhoEsquerdo);
             if (av.Distancia > Limiar(p.Slot))
                 recusa = new($"a edição deixaria o trecho atípico ({av.CaracteristicaMaisDistante}, distância {av.Distancia:F2})", "estilo", orcamento);
         }

@@ -11,7 +11,7 @@ namespace ChunkLink.Runtime;
 //   b-muro1/2 começam com muro de altura 7                     → falham na costura após saída baixa
 //   c-teto    túnel de uma célula de altura                    → só o Mario grande falha (TETO)
 //   d-escada  termina numa escada até a altura 7               → saída alta: resolve os muros
-//   e-buraco1 buraco de 5 colunas (> alcance 4)                → falha para todos (BURACO)
+//   e-buraco1 buraco de 8 colunas (> alcance com embalo, 7)    → falha para todos (BURACO)
 //   f-copia   cópia quase exata de uma janela original         → veto N4 do curador
 // Referência: dois "níveis originais" de 84 colunas com início plano, meio com tubo e fim plano.
 public static class CenarioControlado
@@ -40,7 +40,7 @@ public static class CenarioControlado
         Novo("d-escada",
             (7, "------------------------XXXX"), (8, "------?----------------XXXXX"), (9, "----------------------XXXXXX"),
             (10, "---------------------XXXXXXX"), (11, "--------------------XXXXXXXX")),
-        Novo("e-buraco1", (8, "----?-----------------------"), (12, "XXXXXXXXXX-----XXXXXXXXXXXXX"), (13, "XXXXXXXXXX-----XXXXXXXXXXXXX")),
+        Novo("e-buraco1", (8, "----?-----------------------"), (12, "XXXXXXXXXX--------XXXXXXXXXX"), (13, "XXXXXXXXXX--------XXXXXXXXXX")),
         new Chunk("f-copia", CopiaDeOriginal(), OrigemChunk.Manual),
     });
 

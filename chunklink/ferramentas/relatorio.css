@@ -1,0 +1,163 @@
+/* Estilo de impressão do relatório (A4), herdado da DSM1. */
+:root {
+  --tinta: #1b1d21;
+  --suave: #5a6170;
+  --acento: #1f4e79;
+  --linha: #c9d1dc;
+  --fundo-cab: #edf1f6;
+  --fundo-grupo: #f6f8fa;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 15mm 15mm 15mm;
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8pt "Segoe UI", Calibri, Arial, sans-serif;
+    color: #5a6170;
+  }
+  @bottom-left {
+    content: "DSM4 · ChunkLink · INE5628 2026.2";
+    font: 8pt "Segoe UI", Calibri, Arial, sans-serif;
+    color: #5a6170;
+  }
+}
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--tinta);
+  font-family: Cambria, Georgia, "Times New Roman", serif;
+  font-size: 9.6pt;
+  line-height: 1.28;
+  text-align: justify;
+  hyphens: auto;
+}
+
+p { margin: 0 0 4.5pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 4.5pt; padding-left: 13pt; }
+li { margin: 0 0 1.5pt; }
+code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.86em; }
+
+h2 {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  font-size: 11.5pt;
+  font-weight: 600;
+  color: var(--acento);
+  margin: 9pt 0 4pt;
+  padding-bottom: 1.5pt;
+  border-bottom: 0.6pt solid var(--linha);
+  break-after: avoid;
+}
+
+.capa {
+  border-bottom: 1.2pt solid var(--acento);
+  padding-bottom: 6pt;
+  margin-bottom: 6pt;
+  text-align: left;
+}
+.capa .disc, .capa .sub {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  font-size: 8.5pt;
+  color: var(--suave);
+  margin: 0;
+}
+.capa h1 {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  font-size: 15.5pt;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 3pt 0 3pt;
+  color: var(--tinta);
+  text-align: left;
+}
+
+/* Tabelas geradas do modelo */
+.tabela { margin: 3pt 0 6pt; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  font-size: 7.6pt;
+  line-height: 1.22;
+  text-align: left;
+  hyphens: manual;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  background: var(--fundo-cab);
+  font-weight: 600;
+  border-top: 0.8pt solid var(--acento);
+  border-bottom: 0.6pt solid var(--acento);
+  padding: 2.5pt 4pt;
+  vertical-align: bottom;
+}
+td {
+  border-bottom: 0.4pt solid var(--linha);
+  padding: 2.2pt 4pt;
+  vertical-align: top;
+}
+tr.grupo td {
+  background: var(--fundo-grupo);
+  font-weight: 600;
+  color: var(--acento);
+  padding: 1.6pt 4pt;
+}
+td code { font-size: 7.1pt; }
+.inst { font-weight: 400; color: var(--suave); font-size: 7pt; }
+
+.t-req td:first-child { width: 6%; }
+.t-req td:nth-child(2) { width: 56%; }
+.t-papeis td:first-child { width: 10%; }
+.t-papeis td:last-child { width: 10%; }
+.t-agentes th:first-child, .t-agentes td:first-child { width: 10%; }
+.t-agentes th:not(:first-child) { width: 22.5%; }
+.t-normas td:first-child { width: 5%; }
+.t-normas td:nth-child(2) { width: 12%; }
+.t-prot td:first-child { width: 4%; }
+.t-prot td:nth-child(2) { width: 15%; }
+.t-prot td:nth-child(3) { width: 16%; }
+.t-prot td:nth-child(4) { width: 42%; }
+.t-met td:first-child { width: 5%; }
+.t-met td:nth-child(2) { width: 18%; }
+.t-met td:last-child { width: 22%; }
+.t-rast td:first-child { width: 7%; }
+.t-rast td:nth-child(2) { width: 5%; }
+.t-rast td:nth-child(3) { width: 17%; }
+.t-rast td:nth-child(4) { width: 18%; }
+.t-rast td:nth-child(5) { width: 13%; }
+
+/* Diagramas */
+figure.diagrama {
+  margin: 4pt 0 7pt;
+  break-inside: avoid;
+  text-align: center;
+}
+figure.diagrama pre.mermaid { margin: 0; background: none; }
+figure.diagrama svg { max-width: 100%; height: auto; }
+#fig-contexto svg { max-height: 72mm; }
+#fig-sequencia svg { max-height: 90mm; }
+#fig-fsm-slot svg { max-height: 46mm; }
+figcaption {
+  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  font-size: 7.8pt;
+  color: var(--suave);
+  margin-top: 2pt;
+  text-align: center;
+}
+
+.refs { font-size: 8.2pt; line-height: 1.25; }
+.refs p { text-align: left; padding-left: 12pt; text-indent: -12pt; margin-bottom: 2.5pt; }
+
+/* DSM4: relatório gerado a partir de Markdown (ferramentas/relatorio.mjs). */
+h1 { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--acento); font-size: 17pt; margin: 0 0 4pt; }
+h3 { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--acento); font-size: 10.5pt; margin: 8pt 0 3pt; break-after: avoid; }
+img { display: block; max-width: 100%; max-height: 95mm; margin: 6pt auto; break-inside: avoid; }
+hr { border: 0; border-top: 1px solid var(--linha); margin: 6pt 0; }
+pre { font: 7.8pt Consolas, "Cascadia Mono", monospace; background: var(--fundo-grupo); border: 1px solid var(--linha);
+      padding: 5pt 6pt; white-space: pre-wrap; break-inside: avoid; text-align: left; }
+code { font: 0.88em Consolas, "Cascadia Mono", monospace; }
+td, th { text-align: left; }

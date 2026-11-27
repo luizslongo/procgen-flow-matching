@@ -29,6 +29,9 @@ public static class Program
                 "comparar" => Comparar(opcoes),
                 "validar-movimento" => ValidarMovimento(opcoes),
                 "lote" => Lote(opcoes),
+                "experimento" => Experimento(opcoes),
+                "classificar-chunks" => ClassificarChunks(opcoes),
+                "teste-cego" => GerarTesteCego(opcoes),
                 _ => Ajuda(),
             };
         }
@@ -54,11 +57,21 @@ public static class Program
                              [--original mario-1-1] [--slots N] [--sprites <dir>] [--saida saida/montagem]
                              [--memoria memoria.db]  memória episódica persistente entre execuções (CP9)
               comparar       mesmas opções de montar: executa E0, E1 e E2 (ChunkLink) e imprime as métricas
+                             [--orcamento padrao|livre]  edição dos baselines (padrão: o mesmo e_max do ChunkLink)
               validar-movimento --vglc <dir Processed>
                              confronta o simulador com os níveis originais: todo original deve ser completável
               lote           --pool ... --vglc ... --bioma ... [--original ...] [--sementes 10] [--tamanho 24] [--saida dir] [--traces]
+                             [--orcamento padrao|livre]
                              repete E0, E1, E2 e E2 sem cognição em subconjuntos aleatórios do pool e mede o
                              comportamento coletivo de E2 (negociações, concessões, reconsiderações, recuos)
+              experimento    --nome cooperacao|orcamento|aceitacao|memoria|movimento --vglc <dir Processed>
+                             [--sementes 30] [--paralelismo N] [--saida dados/resultados]
+                             experimentos da DSM4 (CSV pareado por semente; ver docs/EXPERIMENTOS.md)
+              classificar-chunks --saida dados/resultados/chunks.csv
+                             jogabilidade de cada chunk dos pools nos modelos de movimento DSM3 e DSM4
+              teste-cego     --vglc <dir Processed> --sprites <dir> [--niveis dados/resultados/niveis]
+                             [--formularios 30] [--repeticoes 4] [--semente 2026] [--saida teste-cego]
+                             HTML autocontido do teste cego com participantes + gabarito.json separado
             """);
         return 1;
     }
@@ -217,11 +230,13 @@ public static class Program
         var perfis = new[] { PerfilJogador.Pequeno, PerfilJogador.Grande };
         var estilo = new ConhecimentoEstilo(c.Corpus);
         int semente = int.Parse(o.Valor("semente") ?? "42");
-        var e0 = Baselines.E0(c.Pool, estilo, perfis, c.P.Slots, semente).Metricas;
-        var e1 = Baselines.E1(c.Pool, estilo, perfis, c.P.Slots).Metricas;
+        var orcamento = OrcamentoBaselines(o, c.P);
+        var e0 = Baselines.E0(c.Pool, estilo, perfis, c.P.Slots, semente, orcamento).Metricas;
+        var e1 = Baselines.E1(c.Pool, estilo, perfis, c.P.Slots, orcamento).Metricas;
         var e2 = new SistemaChunkLink(c.Pool, c.Corpus, c.P, perfis, c.Bioma).Executar().Metricas;
         var e2a = new SistemaChunkLink(c.Pool, c.Corpus, c.P with { Cognicao = false }, perfis, c.Bioma).Executar().Metricas;
-        Console.WriteLine($"pool {c.Pool.Chunks.Count} chunks · {c.P.Slots} slots · original {c.NomeOriginal} · semente E0 = {semente}\n");
+        Console.WriteLine($"pool {c.Pool.Chunks.Count} chunks · {c.P.Slots} slots · original {c.NomeOriginal} · semente E0 = {semente} · " +
+                          $"edição dos baselines: {(orcamento == null ? "livre" : $"e_max {orcamento.PorChunk}/chunk, {orcamento.NoNivel}/nível (igual ao ChunkLink)")}\n");
         Console.WriteLine($"{"estratégia",-22}{"montou",-8}{"P-Peq",-7}{"P-Gde",-7}{"tiles",-7}{"KL 2×2",-9}{"costuras",-10}{"msgs",-7}");
         var linhas = new[] { ("E0 aleatória+TCC", e0), ("E1 central guloso", e1), ("E2 ChunkLink", e2), ("E2 sem cognição", e2a) };
         foreach (var (nome, m) in linhas)
@@ -240,6 +255,12 @@ public static class Program
         int altura = int.Parse(o.Valor("altura") ?? PerfilJogador.Pequeno.AlturaSalto.ToString());
         var pequeno = PerfilJogador.Pequeno with { AlcanceSalto = alcance, AlturaSalto = altura };
         var grande = PerfilJogador.Grande with { AlcanceSalto = alcance, AlturaSalto = altura };
+        if (o.Tem("modelo-dsm3"))
+        {
+            // Modelo da DSM3 (sem salto de corrida nem deslize agachado), para comparação.
+            pequeno = pequeno with { AlcanceCorrida = 0 };
+            grande = grande with { AlcanceCorrida = 0, Agacha = false };
+        }
         var perfis = new[] { pequeno, grande, grande with { Id = "P-Gde sem quebra", QuebraBlocos = false } };
         Console.WriteLine($"alcance do salto d = {alcance} · altura h = {altura}\n");
         Console.WriteLine($"{"nível",-12}{"bioma",-13}{"colunas",-9}" + string.Concat(perfis.Select(p => $"{p.Id,-30}")));
@@ -260,6 +281,15 @@ public static class Program
         return falhas == 0 ? 0 : 3;
     }
 
+    // DSM4 (parecer da DSM3): por padrão os baselines têm a mesma permissão de edição do ChunkLink
+    // (N1: e_max por chunk e no nível); --orcamento livre reproduz a comparação assimétrica da DSM3.
+    private static OrcamentoEdicao? OrcamentoBaselines(Opcoes o, Parametros p) => (o.Valor("orcamento") ?? "padrao") switch
+    {
+        "padrao" => new OrcamentoEdicao(p.EMaxChunk, p.EMax),
+        "livre" => null,
+        var x => throw new ArgumentException($"--orcamento {x}: use padrao ou livre"),
+    };
+
     // ------------------------------------------------------------------ lote (evidência de comportamento coletivo)
 
     private static int Lote(Opcoes o)
@@ -274,6 +304,7 @@ public static class Program
         var linhas = new List<string> { "semente;estrategia;montou;kl;costuras;tiles;mensagens;backtracks" };
         var coletivo = new List<string> { "semente;" + string.Join(';', Coletivo.Campos) };
         var resumo = new Dictionary<string, List<Metricas>>();
+        var orcamento = OrcamentoBaselines(o, c.P);
 
         for (int s = 1; s <= sementes; s++)
         {
@@ -283,8 +314,8 @@ public static class Program
             if (o.Tem("traces")) e2.Tracer.SalvarJsonl(Path.Combine(saida, "traces", $"e2-semente-{s:D2}.jsonl"));
             var execucoes = new (string Nome, Metricas M)[]
             {
-                ("E0", Baselines.E0(pool, estilo, perfis, c.P.Slots, s).Metricas),
-                ("E1", Baselines.E1(pool, estilo, perfis, c.P.Slots).Metricas),
+                ("E0", Baselines.E0(pool, estilo, perfis, c.P.Slots, s, orcamento).Metricas),
+                ("E1", Baselines.E1(pool, estilo, perfis, c.P.Slots, orcamento).Metricas),
                 ("E2", e2.Metricas),
                 ("E2-a", new SistemaChunkLink(pool, c.Corpus, c.P with { Cognicao = false }, perfis, c.Bioma).Executar().Metricas),
             };
@@ -299,7 +330,8 @@ public static class Program
         File.WriteAllLines(Path.Combine(saida, "metricas.csv"), linhas);
         File.WriteAllLines(Path.Combine(saida, "coletivo-e2.csv"), coletivo);
 
-        Console.WriteLine($"{c.Bioma} · original {c.NomeOriginal} · {c.P.Slots} slots · {sementes} sementes · subconjuntos de {tamanho} de {c.Pool.Chunks.Count} chunks\n");
+        Console.WriteLine($"{c.Bioma} · original {c.NomeOriginal} · {c.P.Slots} slots · {sementes} sementes · subconjuntos de {tamanho} de {c.Pool.Chunks.Count} chunks · " +
+                          $"edição dos baselines: {(orcamento == null ? "livre" : "mesmo orçamento do ChunkLink")}\n");
         Console.WriteLine($"{"estratégia",-12}{"montou",-10}{"KL médio*",-11}{"costuras*",-11}{"tiles*",-9}{"mensagens*",-11}");
         foreach (var (nome, ms) in resumo)
         {
@@ -313,6 +345,70 @@ public static class Program
         for (int i = 0; i < Coletivo.Campos.Length; i++)
             Console.WriteLine($"  {Coletivo.Campos[i],-28}{totais.Sum(t => t[i]),6}");
         Console.WriteLine($"\nCSV em {saida}/metricas.csv e {saida}/coletivo-e2.csv");
+        return 0;
+    }
+
+    // ------------------------------------------------------------------ experimentos (DSM4)
+
+    private static int Experimento(Opcoes o)
+    {
+        string nome = o.Exigir("nome");
+        int sementes = int.Parse(o.Valor("sementes") ?? "30");
+        int paralelismo = int.Parse(o.Valor("paralelismo") ?? Environment.ProcessorCount.ToString());
+        string saida = o.Valor("saida") ?? "dados/resultados";
+        var lab = new Laboratorio("dados", o.Exigir("vglc"));
+        var inicio = DateTime.UtcNow;
+        int ultimo = -1;
+        var execucoes = lab.Executar(nome, sementes, paralelismo, (feitas, total) =>
+        {
+            int pct = 100 * feitas / total;
+            if (pct / 10 != ultimo) { ultimo = pct / 10; Console.Error.WriteLine($"  {nome}: {feitas}/{total} condições"); }
+        });
+        Directory.CreateDirectory(saida);
+        string csv = Path.Combine(saida, $"{nome}.csv");
+        File.WriteAllLines(csv, execucoes.Select(Laboratorio.Linha).Prepend(Laboratorio.Cabecalho));
+        // Níveis montados da condição de referência (pool reparado, 24 chunks, orçamento padrão), para o
+        // discriminador automático (C2ST) e o teste cego.
+        if (nome == "cooperacao")
+            foreach (var e in execucoes.Where(e => e.Nivel != null && e.C.Pool == "reparado" && e.C.Tamanho == 24 && e.C.Orcamento == "padrao"))
+            {
+                string dir = Path.Combine(saida, "niveis", e.C.Bioma, e.Estrategia);
+                Directory.CreateDirectory(dir);
+                File.WriteAllLines(Path.Combine(dir, $"s{e.C.Semente:D2}.txt"), Grade.ParaAscii(e.Nivel!));
+            }
+        Console.WriteLine($"{nome}: {execucoes.Count} execuções em {(DateTime.UtcNow - inicio).TotalSeconds:F0} s → {csv}");
+        return 0;
+    }
+
+    private static int ClassificarChunks(Opcoes o)
+    {
+        string saida = o.Valor("saida") ?? "dados/resultados/chunks.csv";
+        var linhas = new List<string> { "bioma;pool;chunk;modelo;perfil;concluiu;causa;progresso" };
+        foreach (var b in Laboratorio.Biomas)
+        foreach (var pool in new[] { "reparado", "bruto" })
+        foreach (var c in PoolChunks.Carregar(Path.Combine("dados", "pool", b, pool)).Chunks)
+        foreach (var modelo in new[] { "dsm3", "dsm4" })
+        foreach (var perfil in Laboratorio.Perfis(modelo))
+        {
+            var r = BuscaAEstrela.Jogar(c.Mapa, perfil);
+            linhas.Add(string.Join(';', b, pool, c.Id, modelo, perfil.Id, r.Concluiu ? 1 : 0, r.Causa,
+                r.Progresso.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)));
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(saida))!);
+        File.WriteAllLines(saida, linhas);
+        Console.WriteLine($"{linhas.Count - 1} classificações → {saida}");
+        return 0;
+    }
+
+    private static int GerarTesteCego(Opcoes o)
+    {
+        var c = new ConfigTesteCego(o.Exigir("vglc"), o.Valor("niveis") ?? "dados/resultados/niveis", o.Exigir("sprites"),
+            o.Valor("saida") ?? "teste-cego", Formularios: int.Parse(o.Valor("formularios") ?? "30"),
+            RepeticoesPorCelula: int.Parse(o.Valor("repeticoes") ?? "4"), Semente: int.Parse(o.Valor("semente") ?? "2026"));
+        var (imagens, formularios, bytes) = TesteCego.Gerar(c);
+        Console.WriteLine($"teste cego: {imagens} janelas, {formularios} formulários de " +
+                          $"{TesteCego.Estrategias.Length * TesteCego.Originais.Count * c.RepeticoesPorCelula} telas, " +
+                          $"{bytes / 1024} KiB → {Path.Combine(c.Saida, "teste-cego.html")} (gabarito em gabarito.json)");
         return 0;
     }
 
@@ -340,40 +436,4 @@ internal sealed class Opcoes
     public string? Valor(string nome) => _valores.TryGetValue(nome, out var v) && v.Count > 0 ? v[0] : null;
     public IReadOnlyList<string> Lista(string nome) => _valores.TryGetValue(nome, out var v) ? v : new List<string>();
     public string Exigir(string nome) => Valor(nome) ?? throw new ArgumentException($"opção --{nome} é obrigatória");
-}
-
-// Contagem de eventos de interação no trace: evidência de comportamento coletivo (DSM3).
-internal static class Coletivo
-{
-    public static readonly string[] Campos =
-    {
-        "playtests_pedidos", "pareceres_de_estilo", "restricoes_proativas", "vetos", "concessoes", "suspensoes_de_estilo",
-        "reconsideracoes_arquiteto", "recuos", "contract_nets", "propostas", "recusas_de_reparadores",
-        "aprovacoes", "recusas_do_curador", "commits", "rollbacks", "mensagens",
-    };
-
-    public static IEnumerable<int> Contar(Tracer t)
-    {
-        var msgs = t.DoTipo("msg").Select(e => (e.Agente, Doc: JsonDocument.Parse(e.Dados).RootElement)).ToList();
-        int Msg(string agente, string performativa, Func<string, bool>? conversa = null) => msgs.Count(m =>
-            (agente == "*" || m.Agente == agente || (agente == "reparador" && m.Agente.StartsWith("reparador")))
-            && m.Doc.GetProperty("performativa").GetString() == performativa
-            && (conversa == null || conversa(m.Doc.GetProperty("conversa").GetString()!)));
-        yield return Msg("arquiteto", "Request", c => c.StartsWith("slot:") || c == "ranking" || c == "validacao");
-        yield return Msg("curador", "Inform", c => c.StartsWith("estilo:"));
-        yield return Msg("curador", "Inform", c => c.StartsWith("restricao:"));
-        yield return t.DoTipo("crenca+").Count(e => e.Agente == "curador" && e.Dados.Contains("\"predicado\":\"vetado\""));
-        yield return t.DoTipo("concessao").Count();
-        yield return t.DoTipo("reconsideracao").Count(e => e.Agente == "curador");
-        yield return t.DoTipo("reconsideracao").Count(e => e.Agente == "arquiteto");
-        yield return t.DoTipo("nivel.recuar").Count();
-        yield return t.DoTipo("cn.propostas").Count();
-        yield return Msg("reparador", "Propose");
-        yield return Msg("reparador", "Refuse");
-        yield return Msg("curador", "Agree");
-        yield return Msg("curador", "Refuse");
-        yield return t.DoTipo("nivel.commit").Count();
-        yield return t.DoTipo("nivel.rollback").Count();
-        yield return msgs.Count;
-    }
 }

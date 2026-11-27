@@ -1,4 +1,4 @@
-Treetop · original mario-1-3 · 5 slots · 10 sementes · subconjuntos de 24 de 30 chunks
+Treetop · original mario-1-3 · 5 slots · 10 sementes · subconjuntos de 24 de 30 chunks · edição dos baselines: mesmo orçamento do ChunkLink
 
 estratégia  montou    KL médio*  costuras*  tiles*   mensagens* 
 E0          6/10      1.38       1.17       4.33     0.00       
@@ -23,6 +23,6 @@ comportamento coletivo de E2 (soma nas sementes):
   recusas_do_curador               0
   commits                          0
   rollbacks                        0
-  mensagens                     3965
+  renegociacoes                    0
 
 CSV em exemplos/lote-treetop/metricas.csv e exemplos/lote-treetop/coletivo-e2.csv

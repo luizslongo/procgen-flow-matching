@@ -1,4 +1,4 @@
-Overworld · original mario-1-1 · 7 slots · 10 sementes · subconjuntos de 24 de 30 chunks
+Overworld · original mario-1-1 · 7 slots · 10 sementes · subconjuntos de 24 de 30 chunks · edição dos baselines: mesmo orçamento do ChunkLink
 
 estratégia  montou    KL médio*  costuras*  tiles*   mensagens* 
 E0          10/10     0.44       0.00       12.70    0.00       
@@ -23,6 +23,6 @@ comportamento coletivo de E2 (soma nas sementes):
   recusas_do_curador               0
   commits                          0
   rollbacks                        0
-  mensagens                     2620
+  renegociacoes                    0
 
 CSV em exemplos/lote-overworld/metricas.csv e exemplos/lote-overworld/coletivo-e2.csv

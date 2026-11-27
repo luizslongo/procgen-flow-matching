@@ -1,4 +1,4 @@
-# Uso de IA — DSM2 e DSM3 (ChunkLink)
+# Uso de IA — DSM2, DSM3 e DSM4 (ChunkLink)
 
 Declaração do uso de inteligência artificial generativa nesta entrega, separando o que foi decidido
 pelo autor do que foi produzido pela ferramenta, e registrando como o resultado foi verificado.
@@ -7,7 +7,8 @@ pelo autor do que foi produzido pela ferramenta, e registrando como o resultado 
 
 - **Claude** (Anthropic), modelo Claude Opus 5.5, usado pelo **Claude Code** (assistente em linha de
   comando com acesso aos arquivos locais e ao terminal).
-- Sessões de 19/10/2026 (DSM1), 03/11/2026 (DSM2), 11/11/2026 (apresentação) 18/11/2026 (DSM3) e 26/11/2026 (publicação na branch `chunklink` e CI).
+- Sessões de 19/10/2026 (DSM1), 03/11/2026 (DSM2), 11/11/2026 (apresentação), 18/11/2026 (DSM3),
+  26/11/2026 (publicação na branch `chunklink` e CI) e 27/11/2026 (DSM4).
 
 ## Papel do autor
 
@@ -111,14 +112,79 @@ pelo autor do que foi produzido pela ferramenta, e registrando como o resultado 
     .NET e dentro do Docker construído a partir do zip.
   - A assinatura do cenário controlado foi `64ABEE0053DB3764`, a mesma da máquina do autor.
 
+## O que a IA fez na DSM4 (sessão de 27/11/2026)
+
+1. **Análise do parecer da DSM3**: transformou os dez pontos em mudanças de código, testes,
+   experimentos e documentos (tabela em `docs/RELATORIO.md` §4).
+2. **Código**:
+   - cópia profunda do conteúdo das mensagens no barramento e `Diff` imutável;
+   - validação do diff antes de reservar colunas (`Diff.Invalidade`) e no curador, que recalcula o
+     resultado a partir do diff;
+   - ImageSharp 3.1.12 → 3.2.1 e Docker em *Debug* por padrão (a 3.2 exige licença em *Release*);
+   - salto com embalo e deslize agachado no modelo de movimento;
+   - tratador de falha `renegociar_estilo` (ver abaixo);
+   - experimentos (`Runtime/Experimentos.cs`, comando `experimento`), contagens coletivas
+     (`Runtime/Coletivo.cs`), classificação de chunks por modelo de movimento;
+   - orçamento de edição igual para os baselines (`OrcamentoEdicao`, opção `--orcamento`);
+   - gerador do teste cego (`Runtime/TesteCego.cs`, comando `teste-cego`).
+3. **Testes**: os 10 testes de integridade (`Int_*`), os 2 de renegociação (`Ren_*`) e os 2 de
+   movimento novos (82 no total).
+4. **Análise**: `analise/analisar.py` (RQ1–RQ5), `analise/c2st.py` e `analise/teste_cego.py`, com
+   verificação por dados simulados.
+5. **Documentação**: `docs/RELATORIO.md` e o PDF, `docs/ROTEIRO_VIDEO.md`, `teste-cego/LEIAME.md`,
+   `ferramentas/demo-final.sh`, `ferramentas/relatorio.mjs` e as atualizações do README, da
+   arquitetura, dos protocolos, do protocolo experimental e dos checkpoints.
+6. **Execuções**: 14 940 execuções dos cinco experimentos (30 sementes), C2ST, validação do simulador.
+
+### Verificações feitas na DSM4
+
+- **Suíte**: os 82 testes passam com `dotnet test`.
+- **Mudança de comportamento controlada**: depois das cópias defensivas, o *trace* do cenário
+  controlado foi comparado com o da DSM3 linha a linha. A sequência de chunks, os 117 eventos de
+  mensagem e os tiles editados ficaram iguais; só mudou o texto dos resumos de crença (nome do tipo da
+  coleção). A assinatura atual é `A28FE5A04937194E`.
+- **Defeito de coordenação encontrado pelos experimentos**: na primeira rodada, o E2 montava 0% no
+  treetop com pools de 10 chunks, contra 100% do E1. A IA inspecionou os motivos de falha e encontrou a
+  causa (o curador cedia, mas o arquiteto não reapresentava os candidatos recusados por estilo). Ela
+  implementou a renegociação e criou a ablação E2-r para medir honestamente o efeito, em vez de só
+  apresentar o número corrigido.
+- **Defeito de análise**: a tabela da RQ2 saiu com `nan`, porque o pandas lia "inf" como número; foi
+  corrigido e conferido.
+- **Resultado inesperado investigado**: E1 caiu de 100% para 13% ao trocar o modelo de movimento. A IA
+  verificou que o modelo novo é monotônico (só 3 de 360 classificações mudaram, todas para
+  "jogável") e atribuiu a queda à dependência de caminho do guloso, não ao simulador.
+- **Determinismo**: o experimento `aceitacao` rodado duas vezes produziu CSVs idênticos byte a byte;
+  o gerador do teste cego também é determinístico.
+- **Resultados desfavoráveis mantidos no texto**:
+  - o C2ST distingue todas as estratégias dos originais;
+  - a negociação do curador não melhora o KL;
+  - com edição livre, o E1 tem KL melhor que o E2;
+  - no underground reparado, o E2 tem KL pior que o E1.
+- **Teste cego (30/11 a 02/12/2026)**: o autor recrutou os 7 participantes e coletou as respostas;
+  a IA não teve contato com eles nem gerou respostas. A IA:
+  - conferiu cada arquivo (36 telas, versão do teste);
+  - registrou como `04b` o segundo participante que recebeu o código 04 (experiência e respostas
+    diferentes do primeiro);
+  - rodou a análise;
+  - acrescentou a análise por participante, porque o GEE não é confiável com tão poucos grupos;
+  - fez a análise de sensibilidade sem o participante 00, que é o próprio autor (o autor decidiu
+    mantê-lo na análise principal, com a participação declarada no relatório);
+  - escreveu a §8.7 do relatório.
+- **O que a IA não fez**: não coletou dados de participantes. Os dados simulados usados para testar a
+  análise ficaram fora da pasta de respostas.
+
 ## Checklist do autor antes da entrega
 
 - [ ] Li e entendi o código dos agentes (`Agentes/`) e do interpretador BDI (`Bdi/`).
 - [ ] Executei `dotnet test` e `chunklink depurar` na minha máquina.
-- [ ] Revisei o `README.md`, o `docs/ARQUITETURA.md`, o `docs/PROTOCOLOS.md`, o `docs/EVIDENCIAS_DSM3.md`
+- [ ] Revisei o `README.md`, o `docs/RELATORIO.md`, o `docs/ARQUITETURA.md`, o `docs/PROTOCOLOS.md`
       e o `docs/PROTOCOLO_EXPERIMENTAL.md`.
 - [ ] Entendi as mudanças da DSM3: credenciais, registro de autorizações no Nível, reenvio, memória e
       modelo de movimento.
+- [ ] Entendi as mudanças da DSM4: cópia defensiva, validação do diff, renegociação, experimentos e
+      ablações (E2-a, E2-r), e consigo explicá-las sem consultar os documentos.
+- [ ] Rodei `bash ferramentas/demo-final.sh` e gravei o vídeo com as minhas palavras.
+- [x] Apliquei o teste cego (7 participantes) e conferi a §8.7 do relatório.
 - [ ] Ajustei este arquivo para refletir as alterações que fiz depois da sessão com a IA.
 
 O autor assume a responsabilidade integral pelo conteúdo entregue.

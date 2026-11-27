@@ -1,9 +1,10 @@
-# Protocolos de interação do ChunkLink (DSM3)
+# Protocolos de interação do ChunkLink (DSM3, atualizado na DSM4)
 
 Este documento especifica a comunicação entre os agentes: o formato das mensagens, a finalidade de
 cada protocolo, quem participa, as mensagens trocadas e em que ordem, os prazos, e o que acontece
-quando algo falha. Também descreve as garantias de segurança acrescentadas na DSM3 em resposta ao
-parecer da DSM2.
+quando algo falha. Também descreve as garantias de segurança acrescentadas na DSM3, em resposta ao
+parecer da DSM2, e na DSM4, em resposta ao parecer da DSM3 (cópia defensiva, validação do diff,
+renegociação de estilo).
 
 Os nomes de código citados estão em `src/ChunkLink.Core/`.
 
@@ -51,6 +52,11 @@ Na DSM3 ele passou a garantir:
    `msg.duplicada`. Assim, uma entrega repetida não tem efeito duplo.
 5. **Injeção de falhas para teste.** `InjetorFalhas` duplica ou perde mensagens com probabilidades e
    semente fixas (`chunklink depurar --duplicar 0.3 --perder 0.05`).
+6. **Conteúdo imutável depois do envio (DSM4).** `Enviar` grava na caixa postal uma **cópia profunda**
+   do conteúdo (`Conteudos.Copiar`): grades são clonadas, listas viram `ReadOnlyCollection` e o
+   `Diff` guarda as alterações num vetor somente leitura. O remetente não consegue mudar a mensagem
+   depois de validada, e o destinatário não consegue mudar o que outro agente vai ler (testes
+   `Int_GradeAlterada…`, `Int_ListaAlterada…`, `Int_DiffNaoMuda…`).
 
 | Papel | Pode enviar |
 |---|---|
@@ -88,12 +94,20 @@ autorizações** e confere tudo no ponto de efeito (`Ambiente/Nivel.cs`):
 | `RegistrarAceite` | Curador | credencial válida do papel Curador |
 | `RegistrarAprovacao` | Curador | idem |
 | `Fixar(slot, chunk, aceite)` | Arquiteto | aceite existe, não foi usado e vale para **este slot e este chunk**; ordem dos slots; N2 (sem repetição); N4 (distância a originais ≥ τ) |
-| `AbrirEdicao` | Reparador | ordem dos slots; N2; reserva de colunas (N3) |
+| `AbrirEdicao` | Reparador | **diff válido para o chunk** (DSM4: coordenadas dentro da grade, tile de destino definido, tile de origem igual ao atual, sem coordenada repetida); ordem dos slots; N2; reserva de colunas (N3) |
 | `Commit(edição, aprovação)` | Arquiteto | aprovação existe, não foi usada e vale para **esta conversa, este slot, este chunk e este hash**; N1 (e_max por chunk e orçamento do nível); N2; N4 |
 | `Rollback`, `Liberar` | Arquiteto | credencial válida do papel Arquiteto |
 
 Se uma verificação falha, o Nível lança `ViolacaoNorma` com a norma (`N1`, `N2`, `N4`, `N5`,
-`PAPEL`, `SEQ`) e **nada muda** (fail closed). Aceites e aprovações são de uso único.
+`PAPEL`, `SEQ`, `DIFF`) e **nada muda** (fail closed). Aceites e aprovações são de uso único.
+
+**Ordem das verificações em `AbrirEdicao` (DSM4).** Na DSM3, a reserva de colunas era feita antes de
+montar o resultado do diff. Um diff com coordenada inválida lançava a exceção depois da reserva, que
+ficava presa. Agora a ordem é: (1) `Diff.Invalidade` contra o chunk; (2) normas; (3) construção da
+edição provisória; (4) reserva; (5) só então o id da edição avança. O mesmo `Diff.Invalidade` é
+usado pelo arquiteto, que descarta propostas inválidas antes de pedir aprovação
+(`cn.proposta.invalida`), e pelo curador, que recusa com norma `DIFF` e **recalcula** o resultado a
+partir do diff em vez de confiar no campo `Resultado` enviado (`Int_CuradorRecusaDiffInvalido…`).
 
 Os testes `Seg_*` (`tests/ChunkLink.Tests/TestesRobustez.cs`) tentam, sem sucesso:
 
@@ -150,6 +164,19 @@ Fonte editável: [`diagramas/p2-preenchimento.mmd`](diagramas/p2-preenchimento.m
   abandona `reparar_slot`.
 - **Memória (CP9):** incompatibilidades e vetos de execuções anteriores entram como crenças com
   fonte `memória` e encurtam a lista de candidatos.
+- **Tratadores de `-!preencher`, na ordem em que são tentados:**
+  1. `recuar_por_culpa_da_costura`: dois candidatos diferentes falham na costura → recua o slot k − 1;
+  2. `tentar_outros_candidatos`: ainda há candidatos no *ranking* → nova rodada;
+  3. `renegociar_estilo` (DSM4): os candidatos acabaram, mas algum foi recusado **só por estilo** (sem
+     veto) → reapresenta esses candidatos ao curador, até `Renegociacoes = 2` vezes por slot
+     (evento `renegociacao`);
+  4. `recuar_por_esgotamento`: nada mais a tentar → recua o slot k − 1.
+- **Por que a renegociação existe.** O curador cede depois de recusas repetidas (P4, item 4), mas o
+  arquiteto marcava os candidatos recusados como tentados e nunca os reapresentava. Em pools pequenos,
+  os candidatos acabavam antes de a concessão ter efeito (treetop com 10 chunks: 0% de montagem). A
+  contraproposta produz o impasse repetido que leva o curador a ceder e permite aceitar o candidato
+  (100%). O recuo de um slot limpa as recusas e a contagem de renegociações do slot, porque o vizinho
+  mudou. Testes: `Ren_RenegociacaoReapresentaCandidatos…`, `Ren_RenegociacaoRespeitaOLimitePorSlot`.
 
 ## 5. P3 — Contract Net de reparo
 
@@ -186,6 +213,7 @@ Fonte editável: [`diagramas/p3-contract-net.mmd`](diagramas/p3-contract-net.mmd
 |---|---|---|
 | nenhuma proposta | o plano falha e o tratador de `-!preencher` decide | `RF07_*` |
 | proposta depois de `reply_by` | registrada (`cn.descartada`) e rejeitada | `RF05_PropostaTardia…` |
+| proposta com diff inválido (DSM4) | registrada (`cn.proposta.invalida`) e descartada antes da aprovação | `Int_ReparadorComDiffInvalido…` |
 | curador recusa (N1, N4, estilo) | tenta a próxima proposta | `RF05_…ERS02_CuradorRecusaAcimaDoLimite` |
 | reserva em conflito ou norma violada ao abrir a edição | o reparador responde `Failure` | `nivel.recusa` |
 | revalidação falha | `Rollback` e próxima proposta | `RF06_RevalidacaoFalhaFazRollback…` |
@@ -208,7 +236,11 @@ Fonte editável: [`diagramas/p3-contract-net.mmd`](diagramas/p3-contract-net.mmd
    densos que o percentil 75 dos originais).
 4. **Negociação.** A cada recusa por estilo num slot, o limiar sobe para `1,5·(1 + 0,25·n)`
    (`concessao`). Depois de 2 impasses, o curador suspende o desejo de estilo naquele slot
-   (`reconsideracao`). As normas N1, N2 e N4 nunca são relaxadas.
+   (`reconsideracao`). As normas N1, N2 e N4 nunca são relaxadas. Do lado do arquiteto, a
+   renegociação (§4) reapresenta os candidatos recusados só por estilo.
+5. **Validação do diff (DSM4).** Antes de aprovar, o curador confere o diff contra o chunk do pool
+   (`Diff.Invalidade`) e calcula o resultado com `Diff.AplicarEm`; o resultado enviado pelo arquiteto
+   não é usado.
 
 **Falhas:** uma mensagem fora de P4 é registrada como `msg.inesperada` e ignorada, sem alterar
 crenças. Pedidos de parecer ou de aprovação sem resposta são reenviados (até 2 vezes). Depois disso,
@@ -234,6 +266,10 @@ não validada entre no nível.
 | Autorização | mensagem fora do papel ou em nome de outro | recusada (`ViolacaoPolitica`) | `Seg_PoliticaDePapeis…` |
 | Autorização | aprovação reutilizada, de outra conversa, slot ou diff | recusada (N5) | `Seg_AprovacaoNaoPodeSerReutilizada`, `RS03_*` |
 | Normas | fixar sem aceite, chunk repetido, cópia, diff grande | recusada (N5, N2, N4, N1) | `Seg_Fixar…`, `Seg_NivelImpoe…` |
+| Integridade (DSM4) | conteúdo alterado depois do envio | o destinatário recebe a versão enviada | `Int_GradeAlterada…`, `Int_ListaAlterada…` |
+| Integridade (DSM4) | diff fora da grade, tile inválido, origem desatualizada, coordenada repetida | recusado (`DIFF`) sem reservar colunas | `Int_DiffInvalidoNaoReserva…` (4 casos), `Int_DiffComCoordenadaRepetida…` |
+| Integridade (DSM4) | reparador defeituoso numa execução completa | proposta descartada; nível montado; nenhuma reserva presa | `Int_ReparadorComDiffInvalido…` |
+| Coordenação (DSM4) | candidatos esgotados por recusas de estilo | renegociação | `Ren_*` |
 | Entrega | mensagem duplicada | descartada; desfecho igual | `Rob_MensagensDuplicadas…` |
 | Entrega | mensagem perdida | reenvio de pedidos, prazos e tratadores; com 5% de perda, 20/20 sementes montam o nível | `Rob_PerdaDeMensagensEhRecuperadaPorReenvio` (5 sementes) |
 | Protocolo | transição inválida | `Failure` + `protocolo.violacao` | `Rob_ViolacaoDeProtocolo…`, `P3_*` |

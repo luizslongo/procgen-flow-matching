@@ -19,6 +19,10 @@ public sealed class LevelArchitectAgent : Agente
 {
     private readonly Dictionary<int, HashSet<string>> _tentados = new();
     private readonly Dictionary<int, HashSet<string>> _falhasCostura = new();
+    // Candidatos jogáveis que o curador recusou só por estilo (sem veto), por slot: material da
+    // contraproposta quando os candidatos acabam (DSM4).
+    private readonly Dictionary<int, HashSet<string>> _recusadosPorEstilo = new();
+    private readonly Dictionary<int, int> _renegociacoes = new();
     private readonly Dictionary<int, int> _backtracks = new();
     private readonly HashSet<string> _cnAbertas = new();
     // Episódios observados nesta execução (não os carregados da memória): só eles renovam o TTL.
@@ -44,6 +48,10 @@ public sealed class LevelArchitectAgent : Agente
             ctx => Recuo(ctx.Arg<int>(0), "falhas repetidas na costura apontam o slot anterior")));
         Motor.Planos.Add(Plano.SeFalhar("preencher", "tentar_outros_candidatos",
             (_, a) => Shortlist((int)a[0]).Count > 0, NovaRodada));
+        Motor.Planos.Add(Plano.SeFalhar("preencher", "renegociar_estilo",
+            (_, a) => M.P.Cognicao && Falhas(_recusadosPorEstilo, (int)a[0]).Count > 0
+                      && _renegociacoes.GetValueOrDefault((int)a[0]) < M.P.Renegociacoes,
+            Renegociar));
         Motor.Planos.Add(Plano.SeFalhar("preencher", "recuar_por_esgotamento",
             (_, a) => (int)a[0] > 1 && Backtracks((int)a[0]) < M.P.BBacktracks,
             ctx => Recuo(ctx.Arg<int>(0), "candidatos esgotados para o slot")));
@@ -274,6 +282,11 @@ public sealed class LevelArchitectAgent : Agente
             yield return new Falhar("o curador não respondeu ao pedido de parecer, mesmo após os reenvios");
             yield break;
         }
+        foreach (var x in parecer.Pareceres)
+        {
+            if (!x.Aceitavel && x.Veto == null) Falhas(_recusadosPorEstilo, k).Add(x.ChunkId);
+            else Falhas(_recusadosPorEstilo, k).Remove(x.ChunkId);
+        }
         var escolhido = parecer.Pareceres.Where(x => x.Aceitavel)
             .OrderByDescending(x => AtendeExigencia(k, M.Pool.Obter(x.ChunkId)))
             .ThenBy(x => x.Avaliacao.Distancia + 0.5 * x.Avaliacao.Costura)
@@ -290,6 +303,24 @@ public sealed class LevelArchitectAgent : Agente
         Crencas.Definir("slot", k, chunk.Id, "ação");
         Registrar("nivel.fixar", new { slot = k, chunk = chunk.Id, motivo = escolhido.Justificativa });
         Enviar(Mundo.IdCurador, Performativa.Inform, new SlotFechado(k, chunk.Id, 0), $"slot:{k}");
+    }
+
+    // Contraproposta: os candidatos acabaram, mas alguns só foram recusados por estilo. Depois das
+    // recusas o curador cede (limiar maior, ou estilo suspenso no slot), então o arquiteto os
+    // reapresenta em vez de desistir. Sem isso, a concessão do curador não serve para nada quando o
+    // pool é pequeno e não há candidatos novos.
+    private IEnumerable<Passo> Renegociar(ContextoPlano ctx)
+    {
+        int k = ctx.Arg<int>(0);
+        var reapresentar = Falhas(_recusadosPorEstilo, k).ToList();
+        _renegociacoes[k] = _renegociacoes.GetValueOrDefault(k) + 1;
+        Falhas(_tentados, k).ExceptWith(reapresentar);
+        Registrar("renegociacao", new
+        {
+            slot = k, rodada = _renegociacoes[k], candidatos = reapresentar.ToArray(),
+            motivo = "candidatos esgotados; os recusados só por estilo voltam ao curador, cujo impasse repetido o leva a ceder",
+        });
+        yield break;
     }
 
     private IEnumerable<Passo> NovaRodada(ContextoPlano ctx)
@@ -315,6 +346,8 @@ public sealed class LevelArchitectAgent : Agente
         _backtracks[k] = Backtracks(k) + 1;
         Crencas.Definir("backtracks", k, _backtracks[k], "ação");
         Falhas(_tentados, k).Clear();
+        Falhas(_recusadosPorEstilo, k).Clear();   // o vizinho mudou: recusas antigas deixam de valer
+        _renegociacoes.Remove(k);
         Falhas(_falhasCostura, k).Clear();
         Crencas.Remover("culpa_costura", k);
         Registrar("nivel.recuar", new { slot_reaberto = k - 1, chunk_removido = anterior.Id, motivo });
@@ -364,7 +397,10 @@ public sealed class LevelArchitectAgent : Agente
             var recebidas = M.Reparadores.Select(r => Crencas.Valor<PropostaReparo>("resposta_cn", $"{conversa}|{r}")).OfType<PropostaReparo>().ToList();
             foreach (var tardia in recebidas.Where(p => p.EnviadaEm > replyBy))
                 Registrar("cn.descartada", new { conversa, reparador = tardia.Reparador, enviada_em = tardia.EnviadaEm, reply_by = replyBy });
-            var propostas = recebidas.Where(p => p.EnviadaEm <= replyBy)
+            // Proposta cujo diff não se aplica ao candidato (fora da grade, tile de origem errado…) é descartada.
+            foreach (var invalida in recebidas.Where(p => p.EnviadaEm <= replyBy && p.Diff.Invalidade(chunk.Mapa) != null))
+                Registrar("cn.proposta.invalida", new { conversa, reparador = invalida.Reparador, motivo = invalida.Diff.Invalidade(chunk.Mapa) });
+            var propostas = recebidas.Where(p => p.EnviadaEm <= replyBy && p.Diff.Invalidade(chunk.Mapa) == null)
                 .OrderBy(p => p.Diff.Custo).ThenBy(p => p.Reparador, StringComparer.Ordinal).ToList();
             pendentes.AddRange(propostas);
             Registrar("cn.propostas", new { conversa, falha = pior.ToString(), propostas = propostas.Select(p => $"{p.Reparador}: {p.Diff.Estrategia}, {p.Diff.Custo} tiles").ToArray() });

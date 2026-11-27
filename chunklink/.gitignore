@@ -1,6 +1,14 @@
+bin/
+obj/
+/saida/
+*.zip
+tcc-vendor/
+docs/diagramas/.render/
 # PNGs de exemplo usam sprites da Nintendo: não são publicados no repositório.
 exemplos/**/*.png
-saida/
-tcc-vendor/
-*.zip
-docs/diagramas/.render/
+# Teste cego: o HTML embute sprites da Nintendo; as respostas de participantes não são publicadas.
+teste-cego/teste-cego.html
+teste-cego/respostas/
+# Gabarito e respostas do teste cego vão só no zip da entrega.
+teste-cego/gabarito.json
+analise/__pycache__/

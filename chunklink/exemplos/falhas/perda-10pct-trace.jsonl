@@ -96,7 +96,7 @@
 {"seq":96,"tick":31,"agente":"curador","tipo":"crenca-","dados":{"predicado":"pedido","chave":"51"}}
 {"seq":97,"tick":31,"agente":"curador","tipo":"objetivo.atingido","dados":{"intencao":1,"objetivo":"atender_pedido(51)","plano":"avaliar_estilo"}}
 {"seq":98,"tick":31,"agente":"curador","tipo":"intencao.concluida","dados":{"intencao":1,"desejo":"atender_pedidos"}}
-{"seq":99,"tick":32,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s1r1","valor":"RespostaEstilo { Slot = 1, Pareceres = System.Collections.Generic.List`1[ChunkLink.Comunicacao.ParecerEstilo], LimiarUsado = 1.5, EstiloRelaxado = False }","fonte":"curador"}}
+{"seq":99,"tick":32,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s1r1","valor":"2/2 aceitáveis (limiar 1.5)","fonte":"curador"}}
 {"seq":100,"tick":32,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"slot","chave":"1","valor":"a-baixo","fonte":"ação"}}
 {"seq":101,"tick":32,"agente":"arquiteto","tipo":"nivel.fixar","dados":{"slot":1,"chunk":"a-baixo","motivo":"típico para Inicio: distância 0.41 ≤ 1.50"}}
 {"seq":102,"tick":32,"agente":"arquiteto","tipo":"msg","dados":{"id":53,"para":"curador","performativa":"Inform","conversa":"slot:1","conteudo":{"Slot":1,"ChunkId":"a-baixo","TilesEditados":0}}}
@@ -185,7 +185,7 @@
 {"seq":185,"tick":56,"agente":"curador","tipo":"crenca-","dados":{"predicado":"pedido","chave":"78"}}
 {"seq":186,"tick":56,"agente":"curador","tipo":"objetivo.atingido","dados":{"intencao":4,"objetivo":"atender_pedido(78)","plano":"avaliar_estilo"}}
 {"seq":187,"tick":56,"agente":"curador","tipo":"intencao.concluida","dados":{"intencao":4,"desejo":"atender_pedidos"}}
-{"seq":188,"tick":57,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s1r3","valor":"RespostaEstilo { Slot = 1, Pareceres = System.Collections.Generic.List`1[ChunkLink.Comunicacao.ParecerEstilo], LimiarUsado = 1.5, EstiloRelaxado = False }","fonte":"curador"}}
+{"seq":188,"tick":57,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s1r3","valor":"2/2 aceitáveis (limiar 1.5)","fonte":"curador"}}
 {"seq":189,"tick":57,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"slot","chave":"1","valor":"d-escada","fonte":"ação"}}
 {"seq":190,"tick":57,"agente":"arquiteto","tipo":"nivel.fixar","dados":{"slot":1,"chunk":"d-escada","motivo":"típico para Inicio: distância 0.78 ≤ 1.50"}}
 {"seq":191,"tick":57,"agente":"arquiteto","tipo":"msg","dados":{"id":80,"para":"curador","performativa":"Inform","conversa":"slot:1","conteudo":{"Slot":1,"ChunkId":"d-escada","TilesEditados":0}}}
@@ -218,7 +218,7 @@
 {"seq":218,"tick":65,"agente":"curador","tipo":"crenca-","dados":{"predicado":"pedido","chave":"91"}}
 {"seq":219,"tick":65,"agente":"curador","tipo":"objetivo.atingido","dados":{"intencao":5,"objetivo":"atender_pedido(91)","plano":"avaliar_estilo"}}
 {"seq":220,"tick":65,"agente":"curador","tipo":"intencao.concluida","dados":{"intencao":5,"desejo":"atender_pedidos"}}
-{"seq":221,"tick":66,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s2r4","valor":"RespostaEstilo { Slot = 2, Pareceres = System.Collections.Generic.List`1[ChunkLink.Comunicacao.ParecerEstilo], LimiarUsado = 1.5, EstiloRelaxado = False }","fonte":"curador"}}
+{"seq":221,"tick":66,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s2r4","valor":"1/2 aceitáveis (limiar 1.5)","fonte":"curador"}}
 {"seq":222,"tick":66,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"slot","chave":"2","valor":"b-muro1","fonte":"ação"}}
 {"seq":223,"tick":66,"agente":"arquiteto","tipo":"nivel.fixar","dados":{"slot":2,"chunk":"b-muro1","motivo":"típico para Meio: distância 0.80 ≤ 1.50"}}
 {"seq":224,"tick":66,"agente":"arquiteto","tipo":"msg","dados":{"id":93,"para":"curador","performativa":"Inform","conversa":"slot:2","conteudo":{"Slot":2,"ChunkId":"b-muro1","TilesEditados":0}}}
@@ -261,7 +261,7 @@
 {"seq":261,"tick":74,"agente":"curador","tipo":"crenca-","dados":{"predicado":"pedido","chave":"105"}}
 {"seq":262,"tick":74,"agente":"curador","tipo":"objetivo.atingido","dados":{"intencao":7,"objetivo":"atender_pedido(105)","plano":"avaliar_estilo"}}
 {"seq":263,"tick":74,"agente":"curador","tipo":"intencao.concluida","dados":{"intencao":7,"desejo":"atender_pedidos"}}
-{"seq":264,"tick":75,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s3r5","valor":"RespostaEstilo { Slot = 3, Pareceres = System.Collections.Generic.List`1[ChunkLink.Comunicacao.ParecerEstilo], LimiarUsado = 1.5, EstiloRelaxado = False }","fonte":"curador"}}
+{"seq":264,"tick":75,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s3r5","valor":"1/1 aceitáveis (limiar 1.5)","fonte":"curador"}}
 {"seq":265,"tick":75,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"slot","chave":"3","valor":"a-baixo","fonte":"ação"}}
 {"seq":266,"tick":75,"agente":"arquiteto","tipo":"nivel.fixar","dados":{"slot":3,"chunk":"a-baixo","motivo":"típico para Meio: distância 0.51 ≤ 1.50"}}
 {"seq":267,"tick":75,"agente":"arquiteto","tipo":"msg","dados":{"id":107,"para":"curador","performativa":"Inform","conversa":"slot:3","conteudo":{"Slot":3,"ChunkId":"a-baixo","TilesEditados":0}}}
@@ -289,7 +289,7 @@
 {"seq":289,"tick":76,"agente":"curador","tipo":"crenca-","dados":{"predicado":"pedido","chave":"116"}}
 {"seq":290,"tick":76,"agente":"curador","tipo":"objetivo.atingido","dados":{"intencao":8,"objetivo":"atender_pedido(116)","plano":"avaliar_estilo"}}
 {"seq":291,"tick":76,"agente":"curador","tipo":"intencao.concluida","dados":{"intencao":8,"desejo":"atender_pedidos"}}
-{"seq":292,"tick":77,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s4r6","valor":"RespostaEstilo { Slot = 4, Pareceres = System.Collections.Generic.List`1[ChunkLink.Comunicacao.ParecerEstilo], LimiarUsado = 1.5, EstiloRelaxado = False }","fonte":"curador"}}
+{"seq":292,"tick":77,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"parecer","chave":"estilo:s4r6","valor":"0/1 aceitáveis (limiar 1.5)","fonte":"curador"}}
 {"seq":293,"tick":77,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"vetado","chave":"f-copia","valor":"N4","fonte":"curador"}}
 {"seq":294,"tick":77,"agente":"arquiteto","tipo":"plano.falhou","dados":{"intencao":1,"objetivo":"preencher(4)","plano":"testar_candidatos","motivo":"o curador recusou os 1 candidato(s) aprovados no playtest"}}
 {"seq":295,"tick":77,"agente":"arquiteto","tipo":"plano.selecionado","dados":{"intencao":1,"objetivo":"preencher(4)","plano":"tentar_outros_candidatos","tratador":true}}
@@ -306,24 +306,24 @@
 {"seq":306,"tick":79,"agente":"arquiteto","tipo":"msg","dados":{"id":122,"para":"reparador-costura","performativa":"Cfp","conversa":"reparo:4:1","conteudo":{"Slot":4,"ChunkId":"e-buraco1","causa":"Buraco","perfil":"P-Peq","ColunaLocal":10,"ReplyBy":81}}}
 {"seq":307,"tick":79,"agente":"arquiteto","tipo":"msg","dados":{"id":123,"para":"reparador-folga","performativa":"Cfp","conversa":"reparo:4:1","conteudo":{"Slot":4,"ChunkId":"e-buraco1","causa":"Buraco","perfil":"P-Peq","ColunaLocal":10,"ReplyBy":81}}}
 {"seq":308,"tick":79,"agente":"arquiteto","tipo":"msg","dados":{"id":124,"para":"reparador-suporte","performativa":"Cfp","conversa":"reparo:4:1","conteudo":{"Slot":4,"ChunkId":"e-buraco1","causa":"Buraco","perfil":"P-Peq","ColunaLocal":10,"ReplyBy":81}}}
-{"seq":309,"tick":79,"agente":"reparador-costura","tipo":"msg","dados":{"id":125,"para":"arquiteto","performativa":"Propose","conversa":"reparo:4:1","conteudo":{"Reparador":"reparador-costura","estrategia":"estreitar buraco de 5 para 4","custo":1}}}
+{"seq":309,"tick":79,"agente":"reparador-costura","tipo":"msg","dados":{"id":125,"para":"arquiteto","performativa":"Propose","conversa":"reparo:4:1","conteudo":{"Reparador":"reparador-costura","estrategia":"estreitar buraco de 8 para 4","custo":4}}}
 {"seq":310,"tick":79,"agente":"reparador-folga","tipo":"msg","dados":{"id":126,"para":"arquiteto","performativa":"Refuse","conversa":"reparo:4:1","conteudo":"falha Buraco fora da minha especialidade"}}
-{"seq":311,"tick":79,"agente":"reparador-suporte","tipo":"msg","dados":{"id":127,"para":"arquiteto","performativa":"Propose","conversa":"reparo:4:1","conteudo":{"Reparador":"reparador-suporte","estrategia":"pipeline do TCC (11 primitivas)","custo":11}}}
-{"seq":312,"tick":80,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"resposta_cn","chave":"reparo:4:1|reparador-costura","valor":"PropostaReparo { Reparador = reparador-costura, Diff = Diff { Alteracoes = System.Collections.Generic.List`1[ChunkLink.Ambiente.AlteracaoTile], Estrategia = estreitar buraco de 5 para 4, Custo = 1, Hash = 1912B2A91885E698, ColunaMin = 10, ColunaMax = 10 }, EnviadaEm = 79 }","fonte":"reparador-costura"}}
+{"seq":311,"tick":79,"agente":"reparador-suporte","tipo":"msg","dados":{"id":127,"para":"arquiteto","performativa":"Propose","conversa":"reparo:4:1","conteudo":{"Reparador":"reparador-suporte","estrategia":"pipeline do TCC (11 primitivas)","custo":22}}}
+{"seq":312,"tick":80,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"resposta_cn","chave":"reparo:4:1|reparador-costura","valor":"PropostaReparo { Reparador = reparador-costura, Diff = Diff { Estrategia = estreitar buraco de 8 para 4, Alteracoes = System.Collections.ObjectModel.ReadOnlyCollection`1[ChunkLink.Ambiente.AlteracaoTile], Custo = 4, Hash = BCE5F4C3C743098B, ColunaMin = 10, ColunaMax = 13 }, EnviadaEm = 79 }","fonte":"reparador-costura"}}
 {"seq":313,"tick":80,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"resposta_cn","chave":"reparo:4:1|reparador-folga","valor":"recusa: falha Buraco fora da minha especialidade","fonte":"reparador-folga"}}
-{"seq":314,"tick":80,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"resposta_cn","chave":"reparo:4:1|reparador-suporte","valor":"PropostaReparo { Reparador = reparador-suporte, Diff = Diff { Alteracoes = System.Collections.Generic.List`1[ChunkLink.Ambiente.AlteracaoTile], Estrategia = pipeline do TCC (11 primitivas), Custo = 11, Hash = 8CF2EAF27E440630, ColunaMin = 10, ColunaMax = 14 }, EnviadaEm = 79 }","fonte":"reparador-suporte"}}
-{"seq":315,"tick":80,"agente":"arquiteto","tipo":"cn.propostas","dados":{"conversa":"reparo:4:1","falha":"P-Peq: falhou (Buraco, col. 94, progresso 84 %)","propostas":["reparador-costura: estreitar buraco de 5 para 4, 1 tiles","reparador-suporte: pipeline do TCC (11 primitivas), 11 tiles"]}}
-{"seq":316,"tick":80,"agente":"arquiteto","tipo":"msg","dados":{"id":128,"para":"curador","performativa":"Request","conversa":"aprov:reparo:4:1:reparador-costura","conteudo":{"Slot":4,"ChunkId":"e-buraco1","estrategia":"estreitar buraco de 5 para 4","custo":1}}}
-{"seq":317,"tick":80,"agente":"curador","tipo":"crenca+","dados":{"predicado":"pedido","chave":"128","valor":"aprovar diff de 1 tiles no slot 4","fonte":"arquiteto"}}
+{"seq":314,"tick":80,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"resposta_cn","chave":"reparo:4:1|reparador-suporte","valor":"PropostaReparo { Reparador = reparador-suporte, Diff = Diff { Estrategia = pipeline do TCC (11 primitivas), Alteracoes = System.Collections.ObjectModel.ReadOnlyCollection`1[ChunkLink.Ambiente.AlteracaoTile], Custo = 22, Hash = 9B763721361B50CB, ColunaMin = 10, ColunaMax = 17 }, EnviadaEm = 79 }","fonte":"reparador-suporte"}}
+{"seq":315,"tick":80,"agente":"arquiteto","tipo":"cn.propostas","dados":{"conversa":"reparo:4:1","falha":"P-Peq: falhou (Buraco, col. 94, progresso 84 %)","propostas":["reparador-costura: estreitar buraco de 8 para 4, 4 tiles","reparador-suporte: pipeline do TCC (11 primitivas), 22 tiles"]}}
+{"seq":316,"tick":80,"agente":"arquiteto","tipo":"msg","dados":{"id":128,"para":"curador","performativa":"Request","conversa":"aprov:reparo:4:1:reparador-costura","conteudo":{"Slot":4,"ChunkId":"e-buraco1","estrategia":"estreitar buraco de 8 para 4","custo":4}}}
+{"seq":317,"tick":80,"agente":"curador","tipo":"crenca+","dados":{"predicado":"pedido","chave":"128","valor":"aprovar diff de 4 tiles no slot 4","fonte":"arquiteto"}}
 {"seq":318,"tick":80,"agente":"curador","tipo":"intencao.adotada","dados":{"intencao":9,"desejo":"atender_pedidos","objetivo":"atender_pedido(128)"}}
 {"seq":319,"tick":80,"agente":"curador","tipo":"plano.selecionado","dados":{"intencao":9,"objetivo":"atender_pedido(128)","plano":"decidir_aprovacao","tratador":false}}
-{"seq":320,"tick":80,"agente":"curador","tipo":"msg","dados":{"id":129,"para":"arquiteto","performativa":"Agree","conversa":"aprov:reparo:4:1:reparador-costura","conteudo":{"Id":11,"Emissor":"curador","Conversa":"reparo:4:1","Slot":4,"ChunkId":"e-buraco1","HashDiff":"1912B2A91885E698"}}}
+{"seq":320,"tick":80,"agente":"curador","tipo":"msg","dados":{"id":129,"para":"arquiteto","performativa":"Agree","conversa":"aprov:reparo:4:1:reparador-costura","conteudo":{"Id":11,"Emissor":"curador","Conversa":"reparo:4:1","Slot":4,"ChunkId":"e-buraco1","HashDiff":"BCE5F4C3C743098B"}}}
 {"seq":321,"tick":80,"agente":"curador","tipo":"crenca-","dados":{"predicado":"pedido","chave":"128"}}
 {"seq":322,"tick":80,"agente":"curador","tipo":"objetivo.atingido","dados":{"intencao":9,"objetivo":"atender_pedido(128)","plano":"decidir_aprovacao"}}
 {"seq":323,"tick":80,"agente":"curador","tipo":"intencao.concluida","dados":{"intencao":9,"desejo":"atender_pedidos"}}
-{"seq":324,"tick":81,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"decisao","chave":"aprov:reparo:4:1:reparador-costura","valor":"Aprovacao { Id = 11, Emissor = curador, Conversa = reparo:4:1, Slot = 4, ChunkId = e-buraco1, HashDiff = 1912B2A91885E698, Tick = 80 }","fonte":"curador"}}
+{"seq":324,"tick":81,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"decisao","chave":"aprov:reparo:4:1:reparador-costura","valor":"Aprovacao { Id = 11, Emissor = curador, Conversa = reparo:4:1, Slot = 4, ChunkId = e-buraco1, HashDiff = BCE5F4C3C743098B, Tick = 80 }","fonte":"curador"}}
 {"seq":325,"tick":81,"agente":"arquiteto","tipo":"msg","dados":{"id":130,"para":"reparador-costura","performativa":"AcceptProposal","conversa":"reparo:4:1","conteudo":"e-buraco1"}}
-{"seq":326,"tick":81,"agente":"reparador-costura","tipo":"nivel.reserva","dados":{"conversa":"reparo:4:1","edicao":1,"reservas":["reparador-costura:[94,95)"]}}
+{"seq":326,"tick":81,"agente":"reparador-costura","tipo":"nivel.reserva","dados":{"conversa":"reparo:4:1","edicao":1,"reservas":["reparador-costura:[94,98)"]}}
 {"seq":327,"tick":81,"agente":"reparador-costura","tipo":"msg","dados":{"id":131,"para":"arquiteto","performativa":"Inform","conversa":"reparo:4:1","conteudo":{"EdicaoId":1}}}
 {"seq":328,"tick":82,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"edicao","chave":"reparo:4:1","valor":1,"fonte":"reparador-costura"}}
 {"seq":329,"tick":82,"agente":"arquiteto","tipo":"crenca-","dados":{"predicado":"edicao","chave":"reparo:4:1"}}
@@ -334,9 +334,9 @@
 {"seq":334,"tick":83,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"teste","chave":"s4e1|e-buraco1|P-Peq","valor":"P-Peq: concluiu","fonte":"jogador-P-Peq"}}
 {"seq":335,"tick":83,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"teste","chave":"s4e1|e-buraco1|P-Gde","valor":"P-Gde: concluiu","fonte":"jogador-P-Gde"}}
 {"seq":336,"tick":83,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"slot","chave":"4","valor":"e-buraco1","fonte":"ação"}}
-{"seq":337,"tick":83,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"orcamento","chave":"nivel","valor":39,"fonte":"ação"}}
-{"seq":338,"tick":83,"agente":"arquiteto","tipo":"nivel.commit","dados":{"edicao":1,"slot":4,"chunk":"e-buraco1","reparador":"reparador-costura","tiles":1}}
-{"seq":339,"tick":83,"agente":"arquiteto","tipo":"msg","dados":{"id":136,"para":"curador","performativa":"Inform","conversa":"slot:4","conteudo":{"Slot":4,"ChunkId":"e-buraco1","TilesEditados":1}}}
+{"seq":337,"tick":83,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"orcamento","chave":"nivel","valor":36,"fonte":"ação"}}
+{"seq":338,"tick":83,"agente":"arquiteto","tipo":"nivel.commit","dados":{"edicao":1,"slot":4,"chunk":"e-buraco1","reparador":"reparador-costura","tiles":4}}
+{"seq":339,"tick":83,"agente":"arquiteto","tipo":"msg","dados":{"id":136,"para":"curador","performativa":"Inform","conversa":"slot:4","conteudo":{"Slot":4,"ChunkId":"e-buraco1","TilesEditados":4}}}
 {"seq":340,"tick":83,"agente":"arquiteto","tipo":"msg","dados":{"id":137,"para":"reparador-suporte","performativa":"RejectProposal","conversa":"reparo:4:1","conteudo":"e-buraco1"}}
 {"seq":341,"tick":83,"agente":"arquiteto","tipo":"objetivo.atingido","dados":{"intencao":1,"objetivo":"reparar_slot(4, s4r7, …)","plano":"contract_net_de_reparo"}}
 {"seq":342,"tick":83,"agente":"arquiteto","tipo":"objetivo.atingido","dados":{"intencao":1,"objetivo":"preencher(4)","plano":"testar_candidatos"}}
@@ -344,9 +344,9 @@
 {"seq":344,"tick":83,"agente":"arquiteto","tipo":"msg","dados":{"id":138,"para":"jogador-P-Peq","performativa":"Request","conversa":"validacao","conteudo":{"Rotulo":"final1|nivel","largura":112}}}
 {"seq":345,"tick":83,"agente":"arquiteto","tipo":"msg","dados":{"id":139,"para":"jogador-P-Gde","performativa":"Request","conversa":"validacao","conteudo":{"Rotulo":"final1|nivel","largura":112}}}
 {"seq":346,"tick":83,"agente":"curador","tipo":"crenca+","dados":{"predicado":"slot","chave":"4","valor":"e-buraco1","fonte":"arquiteto"}}
-{"seq":347,"tick":83,"agente":"curador","tipo":"crenca+","dados":{"predicado":"custo","chave":"4","valor":1,"fonte":"arquiteto"}}
+{"seq":347,"tick":83,"agente":"curador","tipo":"crenca+","dados":{"predicado":"custo","chave":"4","valor":4,"fonte":"arquiteto"}}
 {"seq":348,"tick":83,"agente":"curador","tipo":"crenca+","dados":{"predicado":"densidade","chave":"4","valor":0.003,"fonte":"percepção do nível"}}
-{"seq":349,"tick":83,"agente":"curador","tipo":"crenca+","dados":{"predicado":"orcamento","chave":"nivel","valor":39,"fonte":"inferência"}}
+{"seq":349,"tick":83,"agente":"curador","tipo":"crenca+","dados":{"predicado":"orcamento","chave":"nivel","valor":36,"fonte":"inferência"}}
 {"seq":350,"tick":83,"agente":"jogador-P-Peq","tipo":"msg","dados":{"id":140,"para":"arquiteto","performativa":"Inform","conversa":"validacao","conteudo":{"Rotulo":"final1|nivel","resultado":"P-Peq: concluiu"}}}
 {"seq":351,"tick":83,"agente":"jogador-P-Gde","tipo":"msg","dados":{"id":141,"para":"arquiteto","performativa":"Inform","conversa":"validacao","conteudo":{"Rotulo":"final1|nivel","resultado":"P-Gde: concluiu"}}}
 {"seq":352,"tick":84,"agente":"arquiteto","tipo":"crenca+","dados":{"predicado":"teste","chave":"final1|nivel|P-Peq","valor":"P-Peq: concluiu","fonte":"jogador-P-Peq"}}

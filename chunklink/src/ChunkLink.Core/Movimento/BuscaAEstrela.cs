@@ -5,12 +5,17 @@ namespace ChunkLink.Movimento;
 
 // Perfil de jogador: corpo (células de altura), altura máxima e alcance horizontal do salto.
 // QuebraBlocos: o Mario grande quebra tijolos (Breakable) ao batê-los por baixo durante o salto.
-public sealed record PerfilJogador(string Id, int Corpo, int AlturaSalto, int AlcanceSalto, int OrcamentoNos = 60000, bool QuebraBlocos = false)
+// AlcanceCorrida: alcance do salto com embalo, quando há CorridaMinima colunas planas atrás (0 = sem).
+// Agacha: o Mario grande desliza agachado por passagens de uma célula de altura (até 4 colunas).
+public sealed record PerfilJogador(
+    string Id, int Corpo, int AlturaSalto, int AlcanceSalto, int OrcamentoNos = 60000, bool QuebraBlocos = false,
+    int AlcanceCorrida = 0, int CorridaMinima = 3, bool Agacha = false)
 {
     // Alcance 5 calibrado contra os níveis originais (comando validar-movimento): o jogo exige pular
-    // buracos de 4 colunas correndo (por exemplo, o 2-1), o que o alcance 4 da DSM2 não permitia.
-    public static readonly PerfilJogador Pequeno = new("P-Peq", 1, 4, 5);
-    public static readonly PerfilJogador Grande = new("P-Gde", 2, 4, 5, QuebraBlocos: true);
+    // buracos de 4 colunas (por exemplo, o 2-1). Com embalo, o salto chega a 7 colunas, o que o 8-1
+    // exige (buraco de 6). O Mario grande desliza agachado sob tetos baixos (1-2).
+    public static readonly PerfilJogador Pequeno = new("P-Peq", 1, 4, 5, AlcanceCorrida: 7);
+    public static readonly PerfilJogador Grande = new("P-Gde", 2, 4, 5, QuebraBlocos: true, AlcanceCorrida: 7, Agacha: true);
     public static readonly PerfilJogador Iniciante = new("P-Ini", 1, 3, 3);
 }
 
@@ -110,8 +115,11 @@ public sealed class SimuladorMovimento
                 if (SobreInimigo(andando.Item1, andando.Item2) && Pisar(andando.Item1, andando.Item2) is { } pisado && vistos.Add(pisado))
                     yield return (pisado.Item1, pisado.Item2, 1);
             }
+            if (_p.Agacha && Deslizar(x, y, s) is { } deslize && vistos.Add(deslize.Pos))
+                yield return (deslize.Pos.Item1, deslize.Pos.Item2, deslize.Custo);
+            int alcance = _p.AlcanceCorrida > _p.AlcanceSalto && TemEmbalo(x, y, s) ? _p.AlcanceCorrida : _p.AlcanceSalto;
             for (int j = 1; j <= _p.AlturaSalto; j++)
-                for (int k = 0; k <= _p.AlcanceSalto; k++)
+                for (int k = 0; k <= alcance; k++)
                     if (Saltar(x, y, s, j, k) is { } pouso && pouso != (x, y))
                     {
                         if (vistos.Add(pouso)) yield return (pouso.Item1, pouso.Item2, 2);
@@ -119,6 +127,33 @@ public sealed class SimuladorMovimento
                             yield return (pisado.Item1, pisado.Item2, 2);
                     }
         }
+    }
+
+    // Embalo para o salto de corrida: CorridaMinima colunas atrás, na mesma altura, em que o Mario
+    // corre em pé (corpo livre e chão sólido), na direção do salto.
+    private bool TemEmbalo(int x, int y, int s)
+    {
+        for (int i = 1; i <= _p.CorridaMinima; i++)
+        {
+            int xx = x - s * i;
+            if (!CorpoLivre(xx, y) || y + 1 >= _m.Height || Tipo(xx, y + 1) != Celula.Solida) return false;
+        }
+        return true;
+    }
+
+    // Deslize agachado: a partir de uma posição em pé, entra numa passagem em que só a célula dos pés
+    // está livre (a da cabeça é sólida) e sai, até 4 colunas depois, numa posição em pé na mesma altura.
+    private ((int, int) Pos, int Custo)? Deslizar(int x, int y, int s)
+    {
+        if (_p.Corpo < 2) return null;
+        int colunas = 0, xx = x + s;
+        while (colunas < 4 && Tipo(xx, y) == Celula.Livre && Tipo(xx, y - 1) == Celula.Solida
+               && y + 1 < _m.Height && Tipo(xx, y + 1) == Celula.Solida)
+        {
+            colunas++;
+            xx += s;
+        }
+        return colunas > 0 && EmPe(xx, y) ? ((xx, y), colunas + 1) : null;
     }
 
     // Cai verticalmente a partir de (x, y) até encontrar apoio (chão ou inimigo); null se cair do mapa.

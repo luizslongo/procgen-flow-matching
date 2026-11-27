@@ -61,7 +61,7 @@ public class TestesAmbienteEMovimento
     [Fact]
     public void RF02_Jogador_ReportaBuracoIntransponivel()
     {
-        var buraco = Chunk((12, "XXXXXXXXXX-----XXXXXXXXXXXXX"), (13, "XXXXXXXXXX-----XXXXXXXXXXXXX"));
+        var buraco = Chunk((12, "XXXXXXXXXX--------XXXXXXXXXX"), (13, "XXXXXXXXXX--------XXXXXXXXXX"));
         foreach (var perfil in new[] { PerfilJogador.Pequeno, PerfilJogador.Grande })
         {
             var r = BuscaAEstrela.Jogar(buraco, perfil);

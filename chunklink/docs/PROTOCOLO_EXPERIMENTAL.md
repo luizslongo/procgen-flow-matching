@@ -1,5 +1,17 @@
 # Protocolo experimental revisado
 
+> **DSM4.** Este é o protocolo planejado na DSM2–DSM3. O desenho executado, os resultados e os desvios
+> estão em [`RELATORIO.md`](RELATORIO.md) §7–§8. Desvios em relação a este plano:
+>
+> - **Teste cego.** Implementado como `chunklink teste-cego`: janelas de 84 colunas lado a lado, em
+>   vez de níveis inteiros empilhados; 30 formulários de 36 telas (E0, E1 e E2 × 3 biomas × 4). **E2-a
+>   saiu** do teste humano porque suas fases são praticamente iguais às de E2 (ΔKL = 0 na RQ1). A
+>   análise usa **GEE** com correlação permutável por participante, no lugar do modelo misto: o
+>   intercepto aleatório por par não é estimável com tão poucos julgamentos por par.
+> - **Comparações automáticas.** 30 sementes em vez de 10, e cinco experimentos em vez de um.
+> - **Faixa de referência *leave-one-out* (§5).** Substituída pelo C2ST e pelas comparações pareadas
+>   de KL, que respondem diretamente à pergunta "E2 é melhor que E1?".
+
 Revisão do plano experimental do DSM1 após o parecer: *"um intervalo de confiança que contenha 50% não
 demonstra, por si só, indistinguibilidade estatística"*. O parecer está correto: não rejeitar a
 hipótese de diferença é diferente de demonstrar equivalência. Este documento substitui a meta M11 do

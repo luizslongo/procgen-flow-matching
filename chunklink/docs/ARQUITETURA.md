@@ -1,4 +1,4 @@
-# ChunkLink — arquitetura, runtime e agentes cognitivos (DSM2, atualizado na DSM3)
+# ChunkLink — arquitetura, runtime e agentes cognitivos (DSM2, atualizado na DSM3 e na DSM4)
 
 Este documento justifica a arquitetura e o *runtime*, especifica as arquiteturas cognitivas do
 arquiteto e do curador (principal ponto do parecer da DSM1), descreve a autonomia efetiva de cada
@@ -11,6 +11,14 @@ agente e o tratamento de conflitos, e liga requisitos do DSM1 a código e testes
 - modelo de movimento validado contra os níveis originais;
 - memória persistente;
 - reenvio de pedidos sem resposta.
+
+**Mudanças da DSM4**, em resposta ao parecer da DSM3:
+
+- conteúdo de mensagem copiado no envio e `Diff` imutável;
+- diff validado antes de qualquer reserva, também pelo curador;
+- salto com embalo e deslize agachado no modelo de movimento (validação 21/30 → 24/30);
+- tratador de falha `renegociar_estilo` no arquiteto (§4.2);
+- experimentos e ablações; o relatório final está em [`RELATORIO.md`](RELATORIO.md).
 
 Os protocolos estão especificados em [`PROTOCOLOS.md`](PROTOCOLOS.md); as evidências, em
 [`EVIDENCIAS_DSM3.md`](EVIDENCIAS_DSM3.md).
@@ -109,7 +117,7 @@ O interpretador segue o estilo AgentSpeak:
 | **Crenças inferidas** | `falha_costura(k\|chunk)`: um candidato falhou até 2 colunas depois da fronteira. `culpa_costura(k)`: ≥ 2 candidatos distintos falharam na costura, logo a saída do slot k−1 é a causa provável. `exigencia_saida(k−1)=alta`: se a falha foi PAREDE, o slot k−1 precisa terminar alto. `incompativel(a\|b)`: o par não serve na ordem a→b (memória episódica). `culpado(k\|chunk)`: chunk retirado num recuo |
 | **Desejo** | `montar_nivel_jogavel` (prioridade 10), ativo até `nivel_concluido` ou `nivel_falhou` |
 | **Planos** | `montar_slot_a_slot` (`+!montar_nivel`); `playtest_individual` (`+!ranquear_pool`); `testar_candidatos` (`+!preencher(k)`, contexto: há candidatos); `contract_net_de_reparo` (`+!reparar_slot`, contexto: orçamento > 0); `liberar_slot_anterior` (`+!recuar`); `playtest_do_nivel_completo` (`+!validar_nivel`) |
-| **Tratadores** | `-!preencher(k)`, em ordem: `recuar_por_culpa_da_costura` (contexto `culpa_costura(k)`), `tentar_outros_candidatos` (contexto: ainda há candidatos), `recuar_por_esgotamento`; `-!montar_nivel` → `registrar_falha_do_nivel` |
+| **Tratadores** | `-!preencher(k)`, em ordem: `recuar_por_culpa_da_costura` (contexto `culpa_costura(k)`), `tentar_outros_candidatos` (contexto: ainda há candidatos), `renegociar_estilo` (DSM4; contexto: há candidatos recusados só por estilo e menos de 2 renegociações no slot), `recuar_por_esgotamento`; `-!montar_nivel` → `registrar_falha_do_nivel` |
 | **Reconsideração** | (a) com `reparar_slot(k)` no topo, se surgir `culpa_costura(k)`, abandona `preencher(k)`: reparar o candidato trataria o sintoma, não a causa. (b) se o curador informa orçamento esgotado, abandona `reparar_slot` |
 | **Uso do conhecimento aprendido** | a *shortlist* exclui pares `incompativel`, ordena por `exigencia_saida` e pelas `restricao` do curador; na escolha, prefere candidatos que atendem à exigência aprendida |
 
@@ -248,22 +256,23 @@ expira depois de `TtlMemoria` execuções.
 
 ## 11. Limitações registradas
 
-1. **Modelo de movimento discreto**: são gabaritos de salto, não a física do NES. Não há plataformas
-   móveis (o VGLC não as representa), deslizar agachado nem o pulo de corrida máximo. Por isso 9 de
-   30 combinações nível original × perfil ainda não são completáveis (`EVIDENCIAS_DSM3.md` §1).
+1. **Modelo de movimento discreto**: são gabaritos de salto, não a física do NES. Na DSM4 entraram o
+   salto com embalo (alcance 7 após 3 colunas planas) e o deslize agachado do Mario grande. Não há
+   plataformas móveis (o VGLC não as representa), por isso 6 de 30 combinações nível original × perfil
+   (os níveis 1-3, 5-3 e 6-3) não são completáveis. Efeito na classificação: `RELATORIO.md` §5.
 2. **Interpretador BDI mínimo**: não há eventos externos genéricos, intenções concorrentes do mesmo
    desejo, nem semântica AgentSpeak completa (unificação, anotações).
 3. **Runtime de um processo**: não há concorrência física nem distribuição. A reserva de colunas
-   foi testada isoladamente; no fluxo atual os reparos são sequenciais. Sob escassez de chunks, a
-   norma de fidelidade (e_max) faz o curador recusar reparos grandes, e o sistema monta menos que o
-   baseline central (`EVIDENCIAS_DSM3.md` §3.5).
+   foi testada isoladamente; no fluxo atual os reparos são sequenciais. (A desvantagem sob escassez
+   registrada na DSM3 vinha de comparar baselines com edição livre; com o mesmo orçamento e com a
+   renegociação, o E2 monta mais que o E1. Ver `RELATORIO.md` §8.1.)
 4. **Estilo por características simples**: densidade, chão, estruturas, inimigos e blocos, mais a
    divergência KL de padrões 2×2. Isso não capta, por exemplo, ritmo nem agrupamento de blocos.
-   **Os níveis montados ainda são facilmente distinguíveis dos originais** (ver
-   `exemplos/montagem-*/teste-cego/`): o gerador produz muitos tijolos isolados e poucos buracos ou
-   escadas.
-5. **Parâmetros iniciais não calibrados**: perfis, limiares de estilo, orçamento e τ de cópia.
-6. **Pool pequeno**: 30 chunks por bioma, de uma única geração. Os números de `comparar` vêm de uma
-   execução por bioma e **não** sustentam conclusões estatísticas.
-7. **Perfil iniciante e estatística**: P-Ini existe no código, mas não é usado. Os lotes de 10
-   sementes da DSM3 não têm testes estatísticos; eles ficam para a DSM4.
+   **Os níveis montados ainda são distinguíveis dos originais** (C2ST de 74–95%, `RELATORIO.md`
+   §8.4): o gerador produz muitos tijolos isolados e poucos buracos ou escadas, e a distância de
+   estilo do curador concorda pouco com o KL global (§8.3).
+5. **Parâmetros não otimizados**: o orçamento e o limiar do curador foram variados nos experimentos
+   (RQ2, RQ3), mas não otimizados; perfis e τ de cópia continuam com os valores iniciais.
+6. **Pool pequeno**: 30 chunks por bioma, de uma única geração. Os experimentos da DSM4 variam o
+   subconjunto por semente (30 sementes), mas não o lote do gerador.
+7. **Perfil iniciante**: P-Ini existe no código, mas não é usado.

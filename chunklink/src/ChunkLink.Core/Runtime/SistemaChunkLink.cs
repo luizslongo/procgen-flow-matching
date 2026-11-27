@@ -117,10 +117,27 @@ public static class Avaliacao
 }
 
 // Baselines do experimento (DSM1, Seção 7): sem agentes, sem negociação, sem critério de estilo.
+// Orçamento de edição opcional (DSM4): com ele, o baseline tem a mesma permissão de edição do
+// ChunkLink (e_max por chunk e E_max no nível) e usa o chunk sem reparo quando o reparo do TCC
+// excede o que resta; sem ele (null), edita livremente, como na DSM2 e na DSM3.
+public sealed record OrcamentoEdicao(int PorChunk, int NoNivel)
+{
+    public static readonly OrcamentoEdicao Livre = new(int.MaxValue / 4, int.MaxValue / 4);
+}
+
 public static class Baselines
 {
+    private static (TileMap Mapa, int Custo) Versao(Chunk c, OrcamentoEdicao? orcamento, int gasto)
+    {
+        var reparado = ChunkStructureRepair.RepairAll(c.Mapa, new ChunkStructureRepairConfig());
+        int custo = Grade.Diferencas(c.Mapa, reparado);
+        bool cabe = orcamento == null || (custo <= orcamento.PorChunk && gasto + custo <= orcamento.NoNivel);
+        return cabe ? (reparado, custo) : (c.Mapa, 0);
+    }
+
     // E0: concatenação aleatória (semente fixa) de chunks reparados pela pipeline completa do TCC.
-    public static (Metricas Metricas, TileMap Nivel) E0(PoolChunks pool, ConhecimentoEstilo estilo, IReadOnlyList<PerfilJogador> perfis, int slots, int semente)
+    public static (Metricas Metricas, TileMap Nivel) E0(PoolChunks pool, ConhecimentoEstilo estilo, IReadOnlyList<PerfilJogador> perfis, int slots, int semente,
+        OrcamentoEdicao? orcamento = null)
     {
         var rng = new Random(semente);
         var escolhidos = pool.Chunks.OrderBy(_ => rng.Next()).Take(slots).ToList();
@@ -128,9 +145,9 @@ public static class Baselines
         var partes = new List<TileMap>();
         foreach (var c in escolhidos)
         {
-            var reparado = ChunkStructureRepair.RepairAll(c.Mapa, new ChunkStructureRepairConfig());
-            editados += Grade.Diferencas(c.Mapa, reparado);
-            partes.Add(reparado);
+            var (mapa, custo) = Versao(c, orcamento, editados);
+            editados += custo;
+            partes.Add(mapa);
         }
         var nivel = Grade.Concatenar(partes);
         bool ok = perfis.All(p => BuscaAEstrela.Jogar(nivel, p).Concluiu);
@@ -140,7 +157,8 @@ public static class Baselines
 
     // E1: centralizado guloso — ranking por playtest, o primeiro candidato (reparado pelo TCC) cujo
     // prefixo todos os perfis concluem; sem curador, sem Contract Net, sem retrocesso.
-    public static (Metricas Metricas, TileMap? Nivel) E1(PoolChunks pool, ConhecimentoEstilo estilo, IReadOnlyList<PerfilJogador> perfis, int slots)
+    public static (Metricas Metricas, TileMap? Nivel) E1(PoolChunks pool, ConhecimentoEstilo estilo, IReadOnlyList<PerfilJogador> perfis, int slots,
+        OrcamentoEdicao? orcamento = null)
     {
         var ranking = pool.Chunks
             .OrderByDescending(c => perfis.Average(p => BuscaAEstrela.Jogar(c.Mapa, p, trechoAberto: true).Progresso))
@@ -153,12 +171,12 @@ public static class Baselines
             bool fechado = false;
             foreach (var c in ranking.Where(c => !usados.Contains(c.Id)))
             {
-                var reparado = ChunkStructureRepair.RepairAll(c.Mapa, new ChunkStructureRepairConfig());
-                var prefixo = Grade.Concatenar(partes.Append(reparado).ToList());
+                var (versao, custo) = Versao(c, orcamento, editados);
+                var prefixo = Grade.Concatenar(partes.Append(versao).ToList());
                 if (!perfis.All(p => BuscaAEstrela.Jogar(prefixo, p, trechoAberto: k < slots).Concluiu)) continue;
-                partes.Add(reparado);
+                partes.Add(versao);
                 usados.Add(c.Id);
-                editados += Grade.Diferencas(c.Mapa, reparado);
+                editados += custo;
                 fechado = true;
                 break;
             }
